@@ -1,0 +1,387 @@
+2025-09-28 16:08:13,844 - INFO - Using device: cpu
+2025-09-28 16:08:13,845 - INFO - Starting conversion from datasets\skullbreak_training to processed\meshes\skullbreak
+2025-09-28 16:08:13,845 - INFO - Dataset type: skullbreak
+2025-09-28 16:08:14,325 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\000.nrrd (shape: (512, 512, 512))
+2025-09-28 16:08:16,306 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\000.ply
+2025-09-28 16:08:31,480 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\000.pt
+2025-09-28 16:08:31,894 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\001.nrrd (shape: (512, 512, 512))
+2025-09-28 16:08:33,670 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\001.ply
+2025-09-28 16:08:46,978 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\001.pt
+2025-09-28 16:08:47,355 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\002.nrrd (shape: (512, 512, 512))
+2025-09-28 16:08:49,447 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\002.ply
+2025-09-28 16:09:21,836 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\002.pt
+2025-09-28 16:09:22,353 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\003.nrrd (shape: (512, 512, 512))
+2025-09-28 16:09:24,187 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\003.ply
+2025-09-28 16:09:37,295 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\003.pt
+2025-09-28 16:09:37,693 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\004.nrrd (shape: (512, 512, 512))
+2025-09-28 16:09:39,470 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\004.ply
+2025-09-28 16:09:52,016 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\004.pt
+2025-09-28 16:09:52,406 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\005.nrrd (shape: (512, 512, 512))
+2025-09-28 16:09:54,209 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\005.ply
+2025-09-28 16:10:07,969 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\005.pt
+2025-09-28 16:10:08,443 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\006.nrrd (shape: (512, 512, 512))
+2025-09-28 16:10:10,298 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\006.ply
+2025-09-28 16:10:23,245 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\006.pt
+2025-09-28 16:10:23,767 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\007.nrrd (shape: (512, 512, 512))
+2025-09-28 16:10:25,858 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\007.ply
+2025-09-28 16:11:01,964 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\007.pt
+2025-09-28 16:11:02,417 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\008.nrrd (shape: (512, 512, 512))
+2025-09-28 16:11:04,241 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\008.ply
+2025-09-28 16:11:21,922 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\008.pt
+2025-09-28 16:11:22,393 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\009.nrrd (shape: (512, 512, 512))
+2025-09-28 16:11:24,128 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\009.ply
+2025-09-28 16:11:35,482 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\009.pt
+2025-09-28 16:11:35,923 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\010.nrrd (shape: (512, 512, 512))
+2025-09-28 16:11:37,754 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\010.ply
+2025-09-28 16:11:55,889 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\010.pt
+2025-09-28 16:11:56,368 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\011.nrrd (shape: (512, 512, 512))
+2025-09-28 16:11:58,255 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\011.ply
+2025-09-28 16:12:22,095 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\011.pt
+2025-09-28 16:12:22,599 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\012.nrrd (shape: (512, 512, 512))
+2025-09-28 16:12:24,393 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\012.ply
+2025-09-28 16:12:41,720 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\012.pt
+2025-09-28 16:12:42,219 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\013.nrrd (shape: (512, 512, 512))
+2025-09-28 16:12:44,051 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\013.ply
+2025-09-28 16:13:04,659 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\013.pt
+2025-09-28 16:13:05,186 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\014.nrrd (shape: (512, 512, 512))
+2025-09-28 16:13:07,017 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\014.ply
+2025-09-28 16:13:25,646 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\014.pt
+2025-09-28 16:13:26,139 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\015.nrrd (shape: (512, 512, 512))
+2025-09-28 16:13:27,959 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\015.ply
+2025-09-28 16:13:45,795 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\015.pt
+2025-09-28 16:13:46,283 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\016.nrrd (shape: (512, 512, 512))
+2025-09-28 16:13:48,153 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\016.ply
+2025-09-28 16:14:03,431 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\016.pt
+2025-09-28 16:14:03,938 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\017.nrrd (shape: (512, 512, 512))
+2025-09-28 16:14:05,851 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\017.ply
+2025-09-28 16:14:32,984 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\017.pt
+2025-09-28 16:14:33,404 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\018.nrrd (shape: (512, 512, 512))
+2025-09-28 16:14:35,175 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\018.ply
+2025-09-28 16:14:48,470 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\018.pt
+2025-09-28 16:14:48,913 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\019.nrrd (shape: (512, 512, 512))
+2025-09-28 16:14:50,823 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\019.ply
+2025-09-28 16:15:08,015 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\019.pt
+2025-09-28 16:15:08,510 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\020.nrrd (shape: (512, 512, 512))
+2025-09-28 16:15:10,309 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\020.ply
+2025-09-28 16:15:23,352 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\020.pt
+2025-09-28 16:15:23,740 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\021.nrrd (shape: (512, 512, 512))
+2025-09-28 16:15:25,514 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\021.ply
+2025-09-28 16:15:40,945 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\021.pt
+2025-09-28 16:15:41,314 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\022.nrrd (shape: (512, 512, 512))
+2025-09-28 16:15:43,220 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\022.ply
+2025-09-28 16:16:06,259 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\022.pt
+2025-09-28 16:16:06,859 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\023.nrrd (shape: (512, 512, 512))
+2025-09-28 16:16:08,694 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\023.ply
+2025-09-28 16:16:29,601 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\023.pt
+2025-09-28 16:16:29,991 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\024.nrrd (shape: (512, 512, 512))
+2025-09-28 16:16:31,740 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\024.ply
+2025-09-28 16:16:43,174 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\024.pt
+2025-09-28 16:16:43,575 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\025.nrrd (shape: (512, 512, 512))
+2025-09-28 16:16:45,406 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\025.ply
+2025-09-28 16:17:09,149 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\025.pt
+2025-09-28 16:17:09,600 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\026.nrrd (shape: (512, 512, 512))
+2025-09-28 16:17:11,368 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\026.ply
+2025-09-28 16:17:26,143 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\026.pt
+2025-09-28 16:17:26,610 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\027.nrrd (shape: (512, 512, 512))
+2025-09-28 16:17:28,528 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\027.ply
+2025-09-28 16:17:58,823 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\027.pt
+2025-09-28 16:17:59,283 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\028.nrrd (shape: (512, 512, 512))
+2025-09-28 16:18:01,150 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\028.ply
+2025-09-28 16:18:24,049 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\028.pt
+2025-09-28 16:18:24,465 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\029.nrrd (shape: (512, 512, 512))
+2025-09-28 16:18:26,240 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\029.ply
+2025-09-28 16:18:42,054 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\029.pt
+2025-09-28 16:18:42,512 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\030.nrrd (shape: (512, 512, 512))
+2025-09-28 16:18:44,268 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\030.ply
+2025-09-28 16:18:56,815 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\030.pt
+2025-09-28 16:18:57,218 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\031.nrrd (shape: (512, 512, 512))
+2025-09-28 16:18:59,201 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\031.ply
+2025-09-28 16:19:37,018 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\031.pt
+2025-09-28 16:19:37,451 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\032.nrrd (shape: (512, 512, 512))
+2025-09-28 16:19:39,299 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\032.ply
+2025-09-28 16:20:01,085 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\032.pt
+2025-09-28 16:20:01,568 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\033.nrrd (shape: (512, 512, 512))
+2025-09-28 16:20:03,296 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\033.ply
+2025-09-28 16:20:15,120 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\033.pt
+2025-09-28 16:20:15,481 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\034.nrrd (shape: (512, 512, 512))
+2025-09-28 16:20:17,284 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\034.ply
+2025-09-28 16:20:36,637 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\034.pt
+2025-09-28 16:20:37,016 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\035.nrrd (shape: (512, 512, 512))
+2025-09-28 16:20:38,736 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\035.ply
+2025-09-28 16:20:49,221 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\035.pt
+2025-09-28 16:20:49,579 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\036.nrrd (shape: (512, 512, 512))
+2025-09-28 16:20:51,418 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\036.ply
+2025-09-28 16:21:14,921 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\036.pt
+2025-09-28 16:21:15,393 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\037.nrrd (shape: (512, 512, 512))
+2025-09-28 16:21:17,255 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\037.ply
+2025-09-28 16:21:43,377 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\037.pt
+2025-09-28 16:21:43,815 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\038.nrrd (shape: (512, 512, 512))
+2025-09-28 16:21:45,559 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\038.ply
+2025-09-28 16:21:59,379 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\038.pt
+2025-09-28 16:21:59,920 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\039.nrrd (shape: (512, 512, 512))
+2025-09-28 16:22:01,628 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\039.ply
+2025-09-28 16:22:10,287 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\039.pt
+2025-09-28 16:22:10,826 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\040.nrrd (shape: (512, 512, 512))
+2025-09-28 16:22:12,537 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\040.ply
+2025-09-28 16:22:22,904 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\040.pt
+2025-09-28 16:22:23,408 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\041.nrrd (shape: (512, 512, 512))
+2025-09-28 16:22:25,218 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\041.ply
+2025-09-28 16:22:44,777 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\041.pt
+2025-09-28 16:22:45,144 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\042.nrrd (shape: (512, 512, 512))
+2025-09-28 16:22:46,986 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\042.ply
+2025-09-28 16:23:10,390 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\042.pt
+2025-09-28 16:23:10,861 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\043.nrrd (shape: (512, 512, 512))
+2025-09-28 16:23:12,680 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\043.ply
+2025-09-28 16:23:32,978 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\043.pt
+2025-09-28 16:23:33,388 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\044.nrrd (shape: (512, 512, 512))
+2025-09-28 16:23:35,220 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\044.ply
+2025-09-28 16:23:56,326 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\044.pt
+2025-09-28 16:23:56,689 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\045.nrrd (shape: (512, 512, 512))
+2025-09-28 16:23:58,576 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\045.ply
+2025-09-28 16:24:24,781 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\045.pt
+2025-09-28 16:24:25,183 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\046.nrrd (shape: (512, 512, 512))
+2025-09-28 16:24:26,949 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\046.ply
+2025-09-28 16:24:42,517 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\046.pt
+2025-09-28 16:24:42,982 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\047.nrrd (shape: (512, 512, 512))
+2025-09-28 16:24:44,780 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\047.ply
+2025-09-28 16:24:55,660 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\047.pt
+2025-09-28 16:24:56,153 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\048.nrrd (shape: (512, 512, 512))
+2025-09-28 16:24:57,820 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\048.ply
+2025-09-28 16:25:03,101 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\048.pt
+2025-09-28 16:25:03,463 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\049.nrrd (shape: (512, 512, 512))
+2025-09-28 16:25:05,236 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\049.ply
+2025-09-28 16:25:19,929 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\049.pt
+2025-09-28 16:25:20,450 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\050.nrrd (shape: (512, 512, 512))
+2025-09-28 16:25:22,300 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\050.ply
+2025-09-28 16:25:43,885 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\050.pt
+2025-09-28 16:25:44,463 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\051.nrrd (shape: (512, 512, 512))
+2025-09-28 16:25:46,459 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\051.ply
+2025-09-28 16:26:12,620 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\051.pt
+2025-09-28 16:26:12,989 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\052.nrrd (shape: (512, 512, 512))
+2025-09-28 16:26:14,709 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\052.ply
+2025-09-28 16:26:26,347 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\052.pt
+2025-09-28 16:26:26,792 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\053.nrrd (shape: (512, 512, 512))
+2025-09-28 16:26:28,517 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\053.ply
+2025-09-28 16:26:41,312 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\053.pt
+2025-09-28 16:26:41,676 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\054.nrrd (shape: (512, 512, 512))
+2025-09-28 16:26:43,475 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\054.ply
+2025-09-28 16:27:03,517 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\054.pt
+2025-09-28 16:27:03,992 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\055.nrrd (shape: (512, 512, 512))
+2025-09-28 16:27:05,770 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\055.ply
+2025-09-28 16:27:22,508 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\055.pt
+2025-09-28 16:27:22,868 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\056.nrrd (shape: (512, 512, 512))
+2025-09-28 16:27:24,794 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\056.ply
+2025-09-28 16:27:45,157 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\056.pt
+2025-09-28 16:27:45,548 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\057.nrrd (shape: (512, 512, 512))
+2025-09-28 16:27:47,286 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\057.ply
+2025-09-28 16:28:01,402 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\057.pt
+2025-09-28 16:28:01,795 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\058.nrrd (shape: (512, 512, 512))
+2025-09-28 16:28:03,690 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\058.ply
+2025-09-28 16:28:22,911 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\058.pt
+2025-09-28 16:28:23,293 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\059.nrrd (shape: (512, 512, 512))
+2025-09-28 16:28:25,100 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\059.ply
+2025-09-28 16:28:45,725 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\059.pt
+2025-09-28 16:28:46,087 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\060.nrrd (shape: (512, 512, 512))
+2025-09-28 16:28:47,958 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\060.ply
+2025-09-28 16:29:13,604 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\060.pt
+2025-09-28 16:29:14,015 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\061.nrrd (shape: (512, 512, 512))
+2025-09-28 16:29:15,842 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\061.ply
+2025-09-28 16:29:28,408 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\061.pt
+2025-09-28 16:29:28,862 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\062.nrrd (shape: (512, 512, 512))
+2025-09-28 16:29:30,832 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\062.ply
+2025-09-28 16:30:00,436 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\062.pt
+2025-09-28 16:30:00,874 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\063.nrrd (shape: (512, 512, 512))
+2025-09-28 16:30:02,646 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\063.ply
+2025-09-28 16:30:17,808 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\063.pt
+2025-09-28 16:30:18,227 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\064.nrrd (shape: (512, 512, 512))
+2025-09-28 16:30:20,165 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\064.ply
+2025-09-28 16:30:47,921 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\064.pt
+2025-09-28 16:30:48,342 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\065.nrrd (shape: (512, 512, 512))
+2025-09-28 16:30:50,145 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\065.ply
+2025-09-28 16:31:09,967 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\065.pt
+2025-09-28 16:31:10,457 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\066.nrrd (shape: (512, 512, 512))
+2025-09-28 16:31:12,204 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\066.ply
+2025-09-28 16:31:25,295 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\066.pt
+2025-09-28 16:31:25,835 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\067.nrrd (shape: (512, 512, 512))
+2025-09-28 16:31:27,639 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\067.ply
+2025-09-28 16:31:40,659 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\067.pt
+2025-09-28 16:31:41,145 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\068.nrrd (shape: (512, 512, 512))
+2025-09-28 16:31:42,927 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\068.ply
+2025-09-28 16:32:00,860 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\068.pt
+2025-09-28 16:32:01,341 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\069.nrrd (shape: (512, 512, 512))
+2025-09-28 16:32:03,132 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\069.ply
+2025-09-28 16:32:18,869 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\069.pt
+2025-09-28 16:32:19,342 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\070.nrrd (shape: (512, 512, 512))
+2025-09-28 16:32:21,306 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\070.ply
+2025-09-28 16:32:43,362 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\070.pt
+2025-09-28 16:32:43,851 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\071.nrrd (shape: (512, 512, 512))
+2025-09-28 16:32:45,587 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\071.ply
+2025-09-28 16:32:58,896 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\071.pt
+2025-09-28 16:32:59,405 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\072.nrrd (shape: (512, 512, 512))
+2025-09-28 16:33:01,261 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\072.ply
+2025-09-28 16:33:26,072 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\072.pt
+2025-09-28 16:33:26,510 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\073.nrrd (shape: (512, 512, 512))
+2025-09-28 16:33:28,374 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\073.ply
+2025-09-28 16:33:50,881 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\073.pt
+2025-09-28 16:33:51,300 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\074.nrrd (shape: (512, 512, 512))
+2025-09-28 16:33:53,119 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\074.ply
+2025-09-28 16:34:10,995 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\074.pt
+2025-09-28 16:34:11,591 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\075.nrrd (shape: (512, 512, 512))
+2025-09-28 16:34:13,554 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\075.ply
+2025-09-28 16:34:33,632 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\075.pt
+2025-09-28 16:34:34,129 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\076.nrrd (shape: (512, 512, 512))
+2025-09-28 16:34:35,915 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\076.ply
+2025-09-28 16:34:53,578 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\076.pt
+2025-09-28 16:34:54,042 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\077.nrrd (shape: (512, 512, 512))
+2025-09-28 16:34:55,744 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\077.ply
+2025-09-28 16:35:04,099 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\077.pt
+2025-09-28 16:35:04,587 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\078.nrrd (shape: (512, 512, 512))
+2025-09-28 16:35:06,393 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\078.ply
+2025-09-28 16:35:26,660 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\078.pt
+2025-09-28 16:35:27,185 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\079.nrrd (shape: (512, 512, 512))
+2025-09-28 16:35:29,132 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\079.ply
+2025-09-28 16:35:49,953 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\079.pt
+2025-09-28 16:35:50,462 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\080.nrrd (shape: (512, 512, 512))
+2025-09-28 16:35:52,206 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\080.ply
+2025-09-28 16:36:04,337 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\080.pt
+2025-09-28 16:36:04,850 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\081.nrrd (shape: (512, 512, 512))
+2025-09-28 16:36:06,692 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\081.ply
+2025-09-28 16:36:28,762 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\081.pt
+2025-09-28 16:36:29,223 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\082.nrrd (shape: (512, 512, 512))
+2025-09-28 16:36:31,154 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\082.ply
+2025-09-28 16:36:52,571 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\082.pt
+2025-09-28 16:36:53,087 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\083.nrrd (shape: (512, 512, 512))
+2025-09-28 16:36:55,113 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\083.ply
+2025-09-28 16:37:25,538 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\083.pt
+2025-09-28 16:37:26,022 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\084.nrrd (shape: (512, 512, 512))
+2025-09-28 16:37:27,729 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\084.ply
+2025-09-28 16:37:36,003 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\084.pt
+2025-09-28 16:37:36,362 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\085.nrrd (shape: (512, 512, 512))
+2025-09-28 16:37:38,147 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\085.ply
+2025-09-28 16:37:57,063 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\085.pt
+2025-09-28 16:37:57,548 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\086.nrrd (shape: (512, 512, 512))
+2025-09-28 16:37:59,701 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\086.ply
+2025-09-28 16:38:34,010 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\086.pt
+2025-09-28 16:38:34,435 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\087.nrrd (shape: (512, 512, 512))
+2025-09-28 16:38:36,232 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\087.ply
+2025-09-28 16:38:55,220 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\087.pt
+2025-09-28 16:38:55,704 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\088.nrrd (shape: (512, 512, 512))
+2025-09-28 16:38:57,449 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\088.ply
+2025-09-28 16:39:12,645 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\088.pt
+2025-09-28 16:39:13,077 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\089.nrrd (shape: (512, 512, 512))
+2025-09-28 16:39:15,189 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\089.ply
+2025-09-28 16:39:44,808 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\089.pt
+2025-09-28 16:39:45,229 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\090.nrrd (shape: (512, 512, 512))
+2025-09-28 16:39:47,030 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\090.ply
+2025-09-28 16:40:04,895 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\090.pt
+2025-09-28 16:40:05,295 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\091.nrrd (shape: (512, 512, 512))
+2025-09-28 16:40:07,109 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\091.ply
+2025-09-28 16:40:19,899 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\091.pt
+2025-09-28 16:40:20,350 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\092.nrrd (shape: (512, 512, 512))
+2025-09-28 16:40:22,327 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\092.ply
+2025-09-28 16:40:47,956 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\092.pt
+2025-09-28 16:40:48,419 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\093.nrrd (shape: (512, 512, 512))
+2025-09-28 16:40:50,276 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\093.ply
+2025-09-28 16:41:09,981 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\093.pt
+2025-09-28 16:41:10,401 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\094.nrrd (shape: (512, 512, 512))
+2025-09-28 16:41:12,286 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\094.ply
+2025-09-28 16:48:45,804 - INFO - Using device: cpu
+2025-09-28 16:48:45,805 - INFO - Starting conversion from datasets\skullbreak_training to processed\meshes\skullbreak
+2025-09-28 16:48:45,805 - INFO - Dataset type: skullbreak
+2025-09-28 16:48:45,828 - INFO - rel path: nrrd\implant\bilateral\000.nrrd
+2025-09-28 16:48:45,828 - INFO - input path: datasets\skullbreak_training
+2025-09-28 16:48:46,200 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\000.nrrd (shape: (512, 512, 512))
+2025-09-28 16:48:48,111 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\000.ply
+2025-09-28 16:49:03,430 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\000.pt
+2025-09-28 16:49:03,431 - INFO - rel path: nrrd\implant\bilateral\001.nrrd
+2025-09-28 16:49:03,431 - INFO - input path: datasets\skullbreak_training
+2025-09-28 16:49:03,787 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\001.nrrd (shape: (512, 512, 512))
+2025-09-28 16:49:05,553 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\001.ply
+2025-09-28 16:49:19,197 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\001.pt
+2025-09-28 16:49:19,198 - INFO - rel path: nrrd\implant\bilateral\002.nrrd
+2025-09-28 16:49:19,198 - INFO - input path: datasets\skullbreak_training
+2025-09-28 16:49:19,548 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\002.nrrd (shape: (512, 512, 512))
+2025-09-28 16:49:21,483 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\002.ply
+2025-09-28 16:49:53,754 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\002.pt
+2025-09-28 16:49:53,755 - INFO - rel path: nrrd\implant\bilateral\003.nrrd
+2025-09-28 16:49:53,755 - INFO - input path: datasets\skullbreak_training
+2025-09-28 16:49:54,198 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\003.nrrd (shape: (512, 512, 512))
+2025-09-28 16:49:56,082 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\003.ply
+2025-09-28 16:50:10,155 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\003.pt
+2025-09-28 16:50:10,155 - INFO - rel path: nrrd\implant\bilateral\004.nrrd
+2025-09-28 16:50:10,156 - INFO - input path: datasets\skullbreak_training
+2025-09-28 16:50:10,649 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\004.nrrd (shape: (512, 512, 512))
+2025-09-28 16:50:12,525 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\004.ply
+2025-09-28 16:50:25,050 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\004.pt
+2025-09-28 16:50:25,051 - INFO - rel path: nrrd\implant\bilateral\005.nrrd
+2025-09-28 16:50:25,051 - INFO - input path: datasets\skullbreak_training
+2025-09-28 16:50:25,498 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\005.nrrd (shape: (512, 512, 512))
+2025-09-28 16:50:27,296 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\005.ply
+2025-09-28 16:50:40,966 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\005.pt
+2025-09-28 16:50:40,967 - INFO - rel path: nrrd\implant\bilateral\006.nrrd
+2025-09-28 16:50:40,967 - INFO - input path: datasets\skullbreak_training
+2025-09-28 16:50:41,409 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\006.nrrd (shape: (512, 512, 512))
+2025-09-28 16:50:43,154 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\006.ply
+2025-09-28 16:50:56,001 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\006.pt
+2025-09-28 16:50:56,001 - INFO - rel path: nrrd\implant\bilateral\007.nrrd
+2025-09-28 16:50:56,001 - INFO - input path: datasets\skullbreak_training
+2025-09-28 16:50:56,475 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\007.nrrd (shape: (512, 512, 512))
+2025-09-28 16:50:58,453 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\007.ply
+2025-09-28 16:51:35,130 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\007.pt
+2025-09-28 16:51:35,131 - INFO - rel path: nrrd\implant\bilateral\008.nrrd
+2025-09-28 16:51:35,132 - INFO - input path: datasets\skullbreak_training
+2025-09-28 16:51:35,565 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\008.nrrd (shape: (512, 512, 512))
+2025-09-28 16:51:37,388 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\008.ply
+2025-09-28 16:51:55,158 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\008.pt
+2025-09-28 16:51:55,158 - INFO - rel path: nrrd\implant\bilateral\009.nrrd
+2025-09-28 16:51:55,159 - INFO - input path: datasets\skullbreak_training
+2025-09-28 16:51:55,538 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\009.nrrd (shape: (512, 512, 512))
+2025-09-28 16:51:57,286 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\009.ply
+2025-09-28 16:52:08,480 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\009.pt
+2025-09-28 16:52:08,480 - INFO - rel path: nrrd\implant\bilateral\010.nrrd
+2025-09-28 16:52:08,480 - INFO - input path: datasets\skullbreak_training
+2025-09-28 16:52:08,856 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\010.nrrd (shape: (512, 512, 512))
+2025-09-28 16:52:10,671 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\010.ply
+2025-09-28 16:52:29,369 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\010.pt
+2025-09-28 16:52:29,370 - INFO - rel path: nrrd\implant\bilateral\011.nrrd
+2025-09-28 16:52:29,370 - INFO - input path: datasets\skullbreak_training
+2025-09-28 16:52:29,736 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\011.nrrd (shape: (512, 512, 512))
+2025-09-28 16:52:31,610 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\011.ply
+2025-09-28 16:52:55,761 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\011.pt
+2025-09-28 16:52:55,762 - INFO - rel path: nrrd\implant\bilateral\012.nrrd
+2025-09-28 16:52:55,763 - INFO - input path: datasets\skullbreak_training
+2025-09-28 16:52:56,202 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\012.nrrd (shape: (512, 512, 512))
+2025-09-28 16:52:58,008 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\012.ply
+2025-09-28 16:53:15,105 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\012.pt
+2025-09-28 16:53:15,106 - INFO - rel path: nrrd\implant\bilateral\013.nrrd
+2025-09-28 16:53:15,106 - INFO - input path: datasets\skullbreak_training
+2025-09-28 16:53:15,587 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\013.nrrd (shape: (512, 512, 512))
+2025-09-28 16:53:17,442 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\013.ply
+2025-09-28 16:53:38,564 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\013.pt
+2025-09-28 16:53:38,565 - INFO - rel path: nrrd\implant\bilateral\014.nrrd
+2025-09-28 16:53:38,565 - INFO - input path: datasets\skullbreak_training
+2025-09-28 16:53:38,952 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\014.nrrd (shape: (512, 512, 512))
+2025-09-28 16:53:40,954 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\014.ply
+2025-09-28 16:54:01,054 - INFO - Graph saved: processed\meshes\skullbreak\defective_skull\014.pt
+2025-09-28 16:54:01,055 - INFO - rel path: nrrd\implant\bilateral\015.nrrd
+2025-09-28 16:54:01,055 - INFO - input path: datasets\skullbreak_training
+2025-09-28 16:54:01,416 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\015.nrrd (shape: (512, 512, 512))
+2025-09-28 16:54:03,270 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\015.ply
+2025-09-28 16:55:39,785 - INFO - Using device: cpu
+2025-09-28 16:55:39,785 - INFO - Starting conversion from datasets\skullbreak_training to processed\meshes\skullbreak
+2025-09-28 16:55:39,785 - INFO - Dataset type: skullbreak
+2025-09-28 16:55:39,787 - INFO - rel path: nrrd\implant\bilateral\000.nrrd
+2025-09-28 16:55:39,787 - INFO - input path: datasets\skullbreak_training
+2025-09-28 16:55:39,787 - INFO - PARTS: ('nrrd', 'implant', 'bilateral', '000.nrrd')
+2025-09-28 16:55:40,165 - INFO - Processing: datasets\skullbreak_training\nrrd\implant\bilateral\000.nrrd (shape: (512, 512, 512))
+2025-09-28 16:55:42,137 - INFO - Mesh saved: processed\meshes\skullbreak\defective_skull\000.ply
+2025-09-28 17:11:01,586 - INFO - Using device: cpu
+2025-09-28 17:11:01,586 - INFO - Starting conversion from datasets\skullbreak_training to processed\meshes\skullbreak
+2025-09-28 17:11:01,586 - INFO - Dataset type: skullbreak
+2025-09-28 17:11:02,072 - INFO - Processing: datasets\skullbreak_training\nrrd\complete_skull\000.nrrd (shape: (512, 512, 512))
+2025-09-28 17:11:05,040 - INFO - Mesh saved: processed\meshes\skullbreak\complete_skull\000.ply
+2025-09-28 17:26:34,936 - INFO - Using device: cpu
+2025-09-28 17:26:34,936 - INFO - Starting conversion from datasets\skullbreak_training to processed\meshes\skullbreak
+2025-09-28 17:26:34,937 - INFO - Dataset type: skullbreak
+2025-09-28 17:26:35,399 - INFO - Processing: datasets\skullbreak_training\nrrd\complete_skull\000.nrrd (shape: (512, 512, 512))
+2025-09-28 17:26:39,105 - INFO - Mesh saved: processed\meshes\skullbreak\complete_skull\000.ply

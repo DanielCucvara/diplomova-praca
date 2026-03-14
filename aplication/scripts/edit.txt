@@ -1,0 +1,97 @@
+cat > ~/implant_generation/src/data/skullbreak_dataset.py << 'EOF'
+# skullbreak_dataset.py
+import torch
+from torch_geometric.data import Dataset
+from pathlib import Path
+
+class SkullBreakDataset(Dataset):
+    def __init__(self, root_dir, defect_types=None, normalize=True, stats=None):
+        """
+        SkullBreak Dataset - Multiple defect types
+        If stats is provided, use it for normalization (shared with another dataset).
+        """
+        self.root_path = Path(root_dir) / "skullbreak"
+        self.normalize = normalize
+        self.defect_types = defect_types or ["bilateral", "frontoorbital", "parietotemporal", "random_1", "random_2"]
+        
+        self.samples = self._load_samples()
+        
+        if self.normalize:
+            if stats is not None:
+                # Reuse externally provided stats (e.g. from TrainingSet)
+                self.stats = stats
+                print("📊 SkullBreak Normalization - Using shared stats")
+            else:
+                self.stats = self._calculate_normalization_stats()
+                print(f"📊 SkullBreak Normalization - Mean: {self.stats['mean']}")
+                print(f"📊 SkullBreak Normalization - Std:  {self.stats['std']}")
+        
+        print(f"✅ SkullBreak: {len(self.samples)} total samples")
+        print(f"✅ Defect types: {self.defect_types}")
+    
+    def _load_samples(self):
+        """Load all samples across defect types"""
+        samples = []
+        complete_files = sorted(list((self.root_path / "complete_skull").glob("*.pt")))
+        
+        for complete_file in complete_files:
+            sample_id = complete_file.stem
+            
+            for defect_type in self.defect_types:
+                defective_path = self.root_path / "defective_skull" / defect_type / f"{sample_id}.pt"
+                implant_path = self.root_path / "implant" / defect_type / f"{sample_id}.pt"
+                
+                if defective_path.exists() and implant_path.exists():
+                    samples.append({
+                        'sample_id': sample_id,
+                        'defect_type': defect_type,
+                        'complete_path': complete_file,
+                        'defective_path': defective_path,
+                        'implant_path': implant_path
+                    })
+        
+        return samples
+    
+    def _calculate_normalization_stats(self):
+        """Calculate normalization from complete skulls"""
+        all_positions = []
+        for i in range(min(20, len(self.samples))):
+            data = torch.load(self.samples[i]['complete_path'], weights_only=False)
+            all_positions.append(data.pos)
+        
+        all_positions = torch.cat(all_positions, dim=0)
+        stats = {
+            'mean': all_positions.mean(dim=0),
+            'std': all_positions.std(dim=0)
+        }
+        stats['std'] = torch.where(stats['std'] == 0, torch.ones_like(stats['std']), stats['std'])
+        return stats
+    
+    def _normalize_data(self, data):
+        if self.normalize:
+            data.pos = (data.pos - self.stats['mean']) / self.stats['std']
+        return data
+    
+    def __len__(self):
+        return len(self.samples)
+    
+    def __getitem__(self, idx):
+        sample_info = self.samples[idx]
+        
+        complete_data = torch.load(sample_info['complete_path'], weights_only=False)
+        defective_data = torch.load(sample_info['defective_path'], weights_only=False)
+        implant_data = torch.load(sample_info['implant_path'], weights_only=False)
+        
+        if self.normalize:
+            complete_data = self._normalize_data(complete_data)
+            defective_data = self._normalize_data(defective_data)
+            implant_data = self._normalize_data(implant_data)
+        
+        return {
+            'complete': complete_data,
+            'defective': defective_data,
+            'implant': implant_data,
+            'sample_id': sample_info['sample_id'],
+            'defect_type': sample_info['defect_type']
+        }
+EOF
