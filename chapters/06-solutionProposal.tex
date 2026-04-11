@@ -1,0 +1,263 @@
+\chapter{Návrh riešenia}\label{ch:solutionProposal}
+
+Počas vývoja navrhovaného systému bolo experimentálne overených viacero architektonických prístupov k rekonštrukcii chýbajúcej
+kraniálnej oblasti. Cieľom týchto experimentov nebolo iba nájsť model s najnižšou hodnotou stratovej funkcie, ale aj pochopiť,
+ktoré návrhové rozhodnutia vedú k anatomicky vierohodnejším a stabilnejším výstupom. Postupné porovnávanie viacerých riešení sa
+ukázalo ako dôležitá súčasť vývoja, pretože odhalilo hlavné obmedzenia jednoduchších architektúr a zároveň poskytlo argumenty
+pre finálny výber dvojstupňového modelu.
+
+V tejto kapitole sú zhrnuté hlavné skúšané prístupy, ich motivácia, základné charakteristiky a najdôležitejšie poznatky získané
+počas experimentov. Cieľom nie je podrobne opakovať implementačné detaily finálneho modelu, ale vysvetliť, akým spôsobom sa
+návrh riešenia postupne vyvíjal a prečo bola napokon zvolená architektúra kombinujúca coarse completion a grafovú rafináciu.
+
+\section{Priame generovanie implantátu z poškodenej lebky}
+
+Prvým skúmaným prístupom bola snaha naučiť neurónovú sieť generovať implantát priamo z poškodenej lebky bez explicitnej
+rekonštrukcie celej lebky. Tento návrh bol motivovaný predstavou, že ak je cieľom práce získať samotný implantát, potom by mohlo
+byť efektívne predikovať iba chýbajúcu časť geometrie. Architektonicky išlo o prístup inšpirovaný modelmi typu encoder–decoder,
+podobnými riešeniam používaným v prácach PointNet a PointNet++.
+
+Vstupný point cloud poškodenej lebky bol spracovaný encoderom, ktorý pomocou point-wise operácií a globálneho pooling-u vytvoril
+latentnú reprezentáciu celej vzorky. Táto reprezentácia bola následne dekódovaná do point cloudu predikovaného implantátu.
+Hlavnou výhodou takéhoto prístupu bola jeho koncepčná jednoduchosť. Model smeroval priamo k požadovanému výstupu a nevyžadoval
+medzičasový krok v podobe rekonštrukcie kompletnej lebky.
+
+Experimentálne výsledky však ukázali, že tento prístup nie je pre daný problém dostatočný. V dôsledku globálnej kompresie
+vstupnej geometrie do jedného latentného vektora dochádzalo k strate jemnejších lokálnych topologických vzťahov. Táto strata
+informácie sa prejavila tým, že generované implantátové point cloudy boli výrazne zašumené, menej stabilné a nedokázali
+spoľahlivo zachytiť nepravidelné lokálne štruktúry v okolí defektu. Kvalita výstupov bola neuspokojivá tak z vizuálneho
+hľadiska, ako aj z pohľadu rekonštrukčnej chyby. V porovnaní s neskoršími riešeniami dosahoval tento model výrazne horšie
+hodnoty Chamferovej vzdialenosti.
+
+Na základe týchto pozorovaní bolo možné konštatovať, že samotný encoder–decoder model nie je dostatočne vhodný na rekonštrukciu
+detailnej a anatomicky presnej chýbajúcej oblasti lebky. Hlavným problémom nebola iba presnosť výstupu, ale aj samotná povaha
+reprezentácie, ktorá príliš silno agregovala informáciu a tým oslabovala schopnosť modelu pracovať s lokálnou geometriou.
+
+\section{Prístup založený na grafových neurónových sieťach}
+
+V druhej fáze vývoja bol skúmaný prístup založený na grafových neurónových sieťach. Motiváciou pre tento krok bolo pozorovanie,
+že geometria lebky má výrazne lokálny charakter a že rekonštrukcia v oblasti defektu si vyžaduje spracovanie susednostných
+vzťahov medzi bodmi. Zatiaľ čo predchádzajúci encoder–decoder model pracoval prevažne s globálnou latentnou reprezentáciou,
+grafová sieť mala umožniť lepšie zachytenie lokálnych štrukturálnych závislostí.
+
+V experimentoch boli využité najmä konvolučné operácie typu EdgeConv. Tento typ spracovania umožňuje pre každý bod konštruovať
+lokálne susedstvo a následne modelovať vzťahy medzi bodom a jeho okolím prostredníctvom naučených operácií nad hranami grafu.
+Koncepčne tento prístup zodpovedal predpokladu, že defekt lebky nie je izolovaný jav, ale je úzko previazaný s tvarom okolitej
+geometrie. Inšpiráciou boli aj práce využívajúce grafové deformácie alebo GNN pri rekonštrukcii implantátov a tvarov.
+
+Oproti pôvodnému encoder–decoder riešeniu priniesol tento prístup citeľné zlepšenie. Model lepšie zachytával lokálnu geometriu
+a generované implantáty obsahovali menej šumu. Výsledné point cloudy boli kompaktnejšie a z vizuálneho hľadiska pôsobili
+stabilnejšie. Ukázalo sa teda, že explicitné spracovanie susednostných vzťahov je pre túto úlohu prínosné.
+
+Napriek tomu sa objavil iný dôležitý problém. Model sa stále snažil generovať cieľovú štruktúru príliš „naraz“, teda bez
+dostatočného rozlíšenia medzi už známou geometriou poškodenej lebky a skutočne chýbajúcou časťou. V praxi to znamenalo, že
+hoci lokálna kvalita výstupu bola lepšia, architektúra stále nebola dostatočne vhodná na presné a kontrolované dopĺňanie iba
+absentujúcej oblasti. Problém sa teda posunul od šumu a nekonzistentnosti k otázke, ako vhodne oddeliť zachovanie existujúcej
+anatómie od generovania novej geometrie.
+
+\section{Dvojstupňový prístup coarse completion a grafovej rafinácie}
+
+Najlepšie výsledky priniesol až tretí skúmaný smer, v ktorom bola úloha rozdelená na dve navzájom previazané fázy. Základnou
+myšlienkou bolo nechať model najprv vytvoriť hrubý odhad kompletnej lebky a až následne tento odhad lokálne upraviť pomocou
+grafovej rafinácie. Tým sa podarilo oddeliť globálnu rekonštrukciu tvaru od jemnejších lokálnych korekcií.
+
+Prvá fáza, označovaná ako coarse completion, zachovávala veľkú časť bodov z pôvodnej poškodenej lebky a dopĺňala ich o
+novogenerované body reprezentujúce chýbajúcu oblasť. Takýto návrh mal dve podstatné výhody. Po prvé, model už nemusel znovu
+generovať celú lebku, ale iba doplniť časť geometrie, ktorá vo vstupných dátach chýbala. Po druhé, pôvodná anatómiu zachovaná v
+poškodenej lebke sa prenášala priamo do výstupu, čím sa znižovalo riziko, že sieť naruší správne pozorované oblasti.
+
+Druhá fáza pozostávala z grafovej rafinácie coarse výstupu. Nad vytvoreným point cloudom sa skonštruoval graf založený na
+lokálnych susedstvách a pomocou operácií typu EdgeConv sa predikovali jemné deformačné korekcie jednotlivých bodov. Táto
+rafinačná časť umožnila lokálne vyhladenie výstupu, zlepšenie spojitosti medzi pozorovanou a generovanou geometriou a
+potlačenie niektorých artefaktov vznikajúcich v coarse etape.
+
+Práve táto kombinácia sa v experimentoch ukázala ako najefektívnejšia. Model už neregeneroval celú lebku od začiatku, ale
+sústredil sa na doplnenie chýbajúcich častí pri zachovaní pôvodnej anatómie. Zároveň využíval výhody grafového spracovania
+tam, kde to bolo najpotrebnejšie, teda pri lokálnej korekcii a zosúlaďovaní tvaru. V porovnaní s predchádzajúcimi prístupmi
+dosahoval najnižšiu Chamferovu vzdialenosť a výsledky pôsobili vizuálne hladšie a anatomicky prirodzenejšie.
+
+\section{Návrh stratovej funkcie}
+
+Návrh stratovej funkcie predstavuje kľúčovú časť modelu, keďže priamo určuje, aké vlastnosti výslednej rekonštrukcie
+budú počas trénovania optimalizované. V úlohách rekonštrukcie bodových mračien sa ako základná metrika najčastejšie
+používa Chamferova vzdialenosť, ktorá meria geometrickú podobnosť medzi dvoma množinami bodov~\cite{fan2017point,yuan2018pcn,wu2021dcd}.
+Chamfer distance je v oblasti point cloud completion štandardne používaná ako loss funkcia na porovnávanie generovaných
+a referenčných tvarov.
+
+Chamferova vzdialenosť medzi dvoma množinami bodov \(S\) a \(\hat{S}\) je definovaná ako:
+\[
+d_{\mathrm{CD}}(S, \hat{S}) =
+\frac{1}{|S|} \sum_{x \in S} \min_{\hat{x} \in \hat{S}} \|x - \hat{x}\|_2^2 +
+\frac{1}{|\hat{S}|} \sum_{\hat{x} \in \hat{S}} \min_{x \in S} \|\hat{x} - x\|_2^2.
+\]
+
+Táto metrika umožňuje efektívne porovnávať neorganizované množiny bodov bez nutnosti explicitného párovania bodov,
+čo je zásadné pri práci s point cloud dátami.
+
+Samotná globálna rekonštrukčná strata však často nestačí, pretože nezabezpečuje správnu lokalizáciu generovaných bodov ani stabilitu
+rekonštrukcie. Chamfer distance napríklad nevie explicitne kontrolovať rozloženie bodov, ich koncentráciu alebo presnú polohu
+v priestore. Z tohto dôvodu sa v literatúre bežne používajú kombinované stratové funkcie obsahujúce viacero členov,
+ktoré zachytávajú rôzne aspekty geometrie.
+
+Na základe týchto poznatkov bola navrhnutá zložená stratová funkcia pozostávajúca z viacerých komponentov:
+
+\begin{itemize}
+
+\item \textbf{Full skull loss} – globálna rekonštrukčná strata:
+\[
+L_{\mathrm{full}} = d_{\mathrm{CD}}(\hat{S}, S).
+\]
+Tento člen počíta Chamferovu vzdialenosť medzi množinou bodov reprezentujúcou predikovanú kompletnú lebku \(\hat{S}\) a referenčnou kompletnou lebkou \(S\).
+Zabezpečuje, aby výsledný tvar lebky ako celok zodpovedal správnej anatómii a zachytával globálnu geometriu objektu.
+Chamfer distance je štandardná metrika používaná pri rekonštrukcii point cloud dát~\cite{fan2017point,yuan2018pcn}.
+
+\item \textbf{Fix loss} – regularizačný člen:
+\[
+L_{\mathrm{fix}} =
+\frac{1}{|\mathcal{M}_{\mathrm{def}}|}
+\sum_{k \in \mathcal{M}_{\mathrm{def}}} \|\Delta x_k\|_2^2.
+\]
+Tento člen neporovnáva dve množiny bodov, ale penalizuje veľkosť deformácie \(\Delta x_k\) na bodoch, ktoré boli prevzaté zo vstupnej poškodenej lebky.
+Jeho cieľom je zabezpečiť, aby tieto body zostali čo najbližšie pôvodnej pozícii a aby nedochádzalo k deformácii už správnych častí geometrie.
+Takýto typ penalizácie vychádza z princípov regularizácie používaných v neurónových sieťach~\cite{manifold_regularization}.
+
+\item \textbf{Implant loss} – lokálna rekonštrukčná strata:
+\[
+L_{\mathrm{implant}} = d_{\mathrm{CD}}(\hat{I}, I).
+\]
+Tento člen počíta Chamferovu vzdialenosť medzi bodmi generovaného implantátu \(\hat{I}\) a referenčným implantátom \(I\).
+Na rozdiel od globálnej straty sa zameriava výhradne na oblasť defektu a zabezpečuje presnú rekonštrukciu chýbajúcej časti lebky.
+Použitie Chamfer distance na lokálne oblasti je bežné v úlohách point cloud completion~\cite{yuan2018pcn}.
+
+\item \textbf{Center loss} – penalizácia posunu:
+\[
+L_{\mathrm{center}} = \|c(\hat{I}) - c(I)\|_2^2.
+\]
+Tento člen porovnáva centroidy (stredu hmotnosti) predikovaného a referenčného implantátu.
+Zabezpečuje správnu polohu implantátu v priestore a zabraňuje jeho posunu mimo oblasti defektu.
+Podobné centroid-based obmedzenia sa používajú na stabilizáciu geometrie generovaných objektov v generatívnych modeloch \cite{zhang2023pointattn} \cite{hu2022pointca}.
+
+\item \textbf{Near loss} – lokalizačný člen:
+\[
+L_{\mathrm{near}} =
+\frac{1}{|\hat{I}|} \sum_{\hat{i} \in \hat{I}} \|\hat{i} - c(I)\|_2^2.
+\]
+Tento člen meria vzdialenosť jednotlivých bodov generovaného implantátu od centroidu referenčného implantátu.
+Na rozdiel od center loss kontroluje rozloženie všetkých bodov a penalizuje ich nadmerný rozptyl.
+Podobné lokalizačné obmedzenia sa používajú na kontrolu distribúcie bodov v point cloud rekonštrukcii\cite{nguyen2021pointdist}.
+
+\item \textbf{Radius loss} – regulácia veľkosti:
+\[
+L_{\mathrm{radius}} =
+\left(r(\hat{I}, c(\hat{I})) - r(I, c(I))\right)^2.
+\]
+Tento člen porovnáva efektívny polomer predikovaného a referenčného implantátu.
+Zabezpečuje, aby generovaný implantát mal správnu veľkosť a zabránilo sa jeho neprimeranému zväčšeniu alebo zmenšeniu.
+Kontrola globálnej mierky objektu je bežná doplnková podmienka pri generovaní 3D geometrie \cite{tian2025mspcn} \cite{achlioptas2018representation}.
+
+\end{itemize}
+
+Celková stratová funkcia je definovaná ako vážený súčet jednotlivých členov:
+\[
+L =
+L_{\mathrm{full}}
++
+\lambda_{\mathrm{fix}} L_{\mathrm{fix}}
++
+\lambda_{\mathrm{implant}} L_{\mathrm{implant}}
++
+\lambda_{\mathrm{center}} L_{\mathrm{center}}
++
+\lambda_{\mathrm{near}} L_{\mathrm{near}}
++
+\lambda_{\mathrm{radius}} L_{\mathrm{radius}}.
+\]
+
+Takto navrhnutá kombinovaná strata umožňuje súčasne optimalizovať globálnu rekonštrukciu lebky aj lokálne vlastnosti implantátu,
+pričom jednotlivé členy dopĺňajú nedostatky samotnej Chamferovej vzdialenosti a zabezpečujú anatomicky presné výsledky.
+
+\section{Hlavné poznatky z vývoja}
+
+Postupné experimentovanie s viacerými architektúrami ukázalo, že pri riešení rekonštrukcie kraniálnych implantátov nestačí
+optimalizovať iba numerickú chybu, ale je potrebné zohľadniť aj spôsob, akým model reprezentuje lokálnu geometriu a ako
+pristupuje k už pozorovanej anatómii. Z doterajšieho vývoja vyplynulo niekoľko dôležitých poznatkov.
+
+Po prvé, jednoduché encoder–decoder modely nie sú pre tento typ úlohy dostatočné, pretože príliš silná globálna kompresia vedie
+k strate detailných lokálnych štruktúr. Po druhé, grafové neurónové siete predstavujú vhodný nástroj na modelovanie lokálnej
+geometrie, no ich prínos sa výraznejšie prejaví až vtedy, keď sú aplikované na vhodne pripravený medzivýstup, nie ako jediný
+mechanizmus generovania celej cieľovej štruktúry. Po tretie, najvhodnejším riešením sa ukázala kombinácia zachovania pôvodných
+bodov poškodenej lebky, generovania iba doplňujúcich bodov a následnej lokálnej grafovej deformácie.
+
+Tieto poznatky mali priamy vplyv na finálny návrh modelu použitý v ďalšej kapitole. Výsledná architektúra bola preto
+koncipovaná ako dvojstupňový systém, v ktorom prvá časť zabezpečuje hrubú rekonštrukciu kompletnej lebky a druhá časť vykonáva
+lokálnu tvarovú rafináciu pomocou grafovej neurónovej siete. Práve tento návrh poskytol najlepší kompromis medzi stabilitou
+učenia, zachovaním anatómie a kvalitou rekonštrukcie.
+
+\section{Prechod k finálnej implementácii}
+
+Na základe uvedených experimentov bolo zrejmé, že ďalší vývoj sa má sústrediť na architektúru založenú na rekonštrukcii
+kompletnej lebky s následným odvodením implantátu, nie na priame generovanie implantátu v jednom kroku. Tento prístup bol
+realizovaný pomocou encoder--decoder architektúry pracujúcej s bodovými mračnami, doplnenej o grafovú neurónovú sieť pre
+lokálnu deformáciu a spresnenie generovanej geometrie.
+
+Celková architektúra finálneho modelu, ktorá kombinuje hrubú generáciu (coarse completion) a následnú deformáciu pomocou
+grafovej neurónovej siete, je znázornená na obrázku~\ref{fig:final_architecture}.
+
+Tento posun zároveň otvoril priestor pre ďalšie zlepšenia, ako je hustejšia reprezentácia generovanej oblasti, následný
+post-processing implantátu alebo experimenty s odvodením implantátu zo vzťahu medzi poškodenou a rekonštruovanou lebkou.
+
+Nasledujúca kapitola preto opisuje už finálnu implementáciu navrhnutého riešenia, ktorá vychádza z poznatkov získaných počas
+vývoja a sústreďuje sa na najúspešnejší variant architektúry. Jej cieľom už nie je porovnávanie alternatívnych konceptov, ale
+systematický opis dátového pipeline, modelu, stratovej funkcie, tréningu, inferencie a exportu výsledkov.
+
+% \begin{table}[h]
+% \centering
+% \caption{Architektúra modelu CompletionCoarse}
+% \begin{tabular}{|l|c|c|c|}
+% \hline
+% \textbf{Vrstva} & \textbf{Vstupný tvar} & \textbf{Výstupný tvar} & \textbf{Počet parametrov} \\
+% \hline
+% Lineárna (mlp1) & $(N, 3)$ & $(N, 64)$ & 256 \\
+% Lineárna (mlp2) & $(N, 64)$ & $(N, 128)$ & 8\,320 \\
+% Lineárna (mlp3) & $(N, 128)$ & $(N, 256)$ & 33\,024 \\
+% Globálne max pooling & $(N, 256)$ & $(256)$ & 0 \\
+% LayerNorm & $(256)$ & $(256)$ & 512 \\
+% \hline
+% Lineárna (dec1) & $(256)$ & $(256)$ & 65\,792 \\
+% Lineárna (dec2) & $(256)$ & $(256)$ & 65\,792 \\
+% Lineárna (dec\_out) & $(256)$ & $(3072)$ & 789\,504 \\
+% Zmena tvaru (reshape) & $(3072)$ & $(1024, 3)$ & 0 \\
+% \hline
+% \textbf{Spolu} &  &  & \textbf{963\,200} \\
+% \hline
+% \end{tabular}
+% \end{table}
+
+% \begin{table}[h]
+% \centering
+% \caption{Architektúra modelu CompletionGraphDeformNet}
+% \begin{tabular}{|l|c|c|c|}
+% \hline
+% \textbf{Vrstva} & \textbf{Vstupný tvar} & \textbf{Výstupný tvar} & \textbf{Počet parametrov} \\
+% \hline
+% Lineárna (in\_lin) & $(N, 3)$ & $(N, 64)$ & 256 \\
+% \hline
+% GCNConv (1) & $(N, 64)$ & $(N, 64)$ & 4\,160 \\
+% GCNConv (2) & $(N, 64)$ & $(N, 64)$ & 4\,160 \\
+% GCNConv (3) & $(N, 64)$ & $(N, 64)$ & 4\,160 \\
+% \hline
+% Lineárna (out\_mlp 1) & $(N, 64)$ & $(N, 64)$ & 4\,160 \\
+% ReLU & $(N, 64)$ & $(N, 64)$ & 0 \\
+% Lineárna (out\_mlp 2) & $(N, 64)$ & $(N, 3)$ & 195 \\
+% \hline
+% \textbf{Spolu} &  &  & \textbf{17\,091} \\
+% \hline
+% \end{tabular}
+% \end{table}
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=1\textwidth]{figures/navrh_architektury.png}
+  \caption{Navrhnutá architektúra finálnej siete}
+  \label{fig:final_architecture}
+\end{figure}

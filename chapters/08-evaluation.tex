@@ -1,0 +1,276 @@
+\chapter{Vyhodnotenie a diskusia výsledkov}
+
+Cieľom experimentálneho vyhodnotenia bolo overiť, či je navrhnutý grafovo orientovaný pipeline na
+dopĺňanie point cloudov schopný rekonštruovať vierohodnú chýbajúcu kraniálnu oblasť z poškodenej
+lebky a zároveň či je generovaný výstup dostatočne lokalizovaný na skutočnú oblasť defektu. Keďže
+riešený problém má výrazne geometrický charakter a kvalita výstupu sa neprejavuje iba v numerických
+metrikách, vyhodnotenie kombinovalo kvantitatívne pozorovania z tréningového procesu s kvalitatívnou
+analýzou exportovaných point cloudov a rekonštruovaných meshov.
+
+\section{Experimentálne nastavenie}
+
+Finálne experimenty boli realizované na kombinovanom datasete pozostávajúcom z interného párového
+tréningového datasetu a datasetu SkullBreak. Na rozdelenie dát bola použitá deterministická
+stratégia založená na stabilných identifikátoroch vzoriek, aby bolo možné zabezpečiť
+reprodukovateľnosť experimentov a konzistentné porovnávanie výsledkov medzi jednotlivými behmi.
+
+V jednom z reprezentatívnych finálnych behov obsahoval celý dataset spolu 670 vzoriek, z ktorých
+539 patrilo do tréningovej množiny, 71 do validačnej množiny a 60 do testovacej množiny.
+V porovnaní s predchádzajúcimi verziami riešenia išlo o dôležité zlepšenie, pretože skoršie náhodné
+alebo menej stabilné rozdelenie dát komplikovalo interpretáciu výsledkov. Deterministické priradenie
+vzoriek do jednotlivých podmnožín umožnilo spoľahlivejšie sledovať vývoj modelu aj objektívnejšie
+porovnávať výsledky medzi experimentmi.
+
+Model bol vyhodnocovaný nielen na základe priebehu tréningovej a validačnej straty, ale aj
+prostredníctvom vizuálnej kontroly predikovaných rekonštrukcií. Vzhľadom na charakter úlohy bolo
+dôležité posudzovať nielen globálnu zhodu s referenčnými dátami, ale aj to, či generovaná oblasť
+implantátu zodpovedá reálnemu defektu z hľadiska polohy, rozsahu a tvaru.
+
+\begin{longtable}{|l|l|}
+  \caption{Nastavenia experimentu pre model CompletionFullGNN} \\
+
+  \hline
+  \textbf{Kategória}                               & \textbf{Hodnota}                                       \\
+  \hline
+
+  \multicolumn{2}{|c|}{\textbf{Dáta}}                                                                       \\
+  \hline
+  Dataset                                          & TrainingSet + SkullBreak                               \\
+  Počet vzoriek                                    & 670                                                    \\
+  Tréning / Validácia / Test                       & 539 / 71 / 60                                          \\
+  Normalizácia (mean)                              & (124.37, 121.03, 46.51)                                \\
+  Normalizácia (std)                               & (39.59, 49.47, 33.89)                                  \\
+  \hline
+
+  \hline
+
+  \multicolumn{2}{|c|}{\textbf{Stratová funkcia}}                                                           \\
+  \hline
+  Full loss váha ($\lambda_{\mathrm{full}}$)       & 1.0                                                    \\
+  Fix loss váha ($\lambda_{\mathrm{fix}}$)         & 10.0                                                   \\
+  Implant loss váha ($\lambda_{\mathrm{implant}}$) & 1.0                                                    \\
+  Center loss váha ($\lambda_{\mathrm{center}}$)   & 5.0                                                    \\
+  Near loss váha ($\lambda_{\mathrm{near}}$)       & 0.1                                                    \\
+  Radius loss váha ($\lambda_{\mathrm{radius}}$)   & 0.5                                                    \\
+  \hline
+
+  \multicolumn{2}{|c|}{\textbf{CompletionCoarse (encoder–decoder)}}                                         \\
+  \hline
+  Typ architektúry                                 & PointNet-style MLP (encoder–decoder)                   \\
+  Encoder (MLP)                                    & $3 \rightarrow 64 \rightarrow 128 \rightarrow 256$     \\
+  Pooling                                          & globálne max pooling                                   \\
+  Decoder (MLP)                                    & $256 \rightarrow 256 \rightarrow 256 \rightarrow 3072$ \\
+  Latentná dimenzia                                & 256                                                    \\
+  Počet generovaných bodov                         & 1024                                                   \\
+  Počet vstupných bodov                            & 3072                                                   \\
+  Výstup (coarse)                                  & 4096 bodov                                             \\
+  \hline
+
+  \multicolumn{2}{|c|}{\textbf{GraphDeformNet (GNN)}}                                                       \\
+  \hline
+  Typ architektúry                                 & Graph Convolutional Network (GCN)                      \\
+  Počet vrstiev                                    & 3                                                      \\
+  Hidden dimenzia                                  & 64                                                     \\
+  Výstup                                           & posuny bodov $\Delta x$                                \\
+  \hline
+
+  \multicolumn{2}{|c|}{\textbf{CompletionFullGNN (celý model)}}                                             \\
+  \hline
+  Celkový počet parametrov                         & 980\,291                                               \\
+  Pipeline                                         & Coarse generovanie + grafová deformácia                \\
+  \hline
+
+  \multicolumn{2}{|c|}{\textbf{Tréning}}                                                                    \\
+  \hline
+  Počet epoch                                      & 80                                                     \\
+  Optimalizátor                                    & Adam                                                   \\
+  Learning rate                                    & 0.003 $\rightarrow$ 0.0015                             \\
+  Scheduler                                        & zníženie learning rate                                 \\
+  \hline
+
+  \multicolumn{2}{|c|}{\textbf{Prostredie}}                                                                 \\
+  \hline
+  GPU                                              & NVIDIA A100-SXM4-40GB                                  \\
+  Framework                                        & PyTorch                                                \\
+  \hline
+\end{longtable}
+
+\section{Kvantitatívne výsledky}
+
+Z pohľadu optimalizácie sa finálny model trénoval stabilne. Tréningová strata v priebehu učenia
+postupne klesala a validačná strata sa zlepšovala najmä v úvodnej fáze tréningu, neskôr sa jej
+pokles postupne spomaľoval až k saturácii ako je zobrazené grafe \ref{loss_curve}. V jednom z lepšie fungujúcich behov, ktorý využíval
+rekonštrukciu celej lebky spolu s implantátovo orientovanou supervíziou, dosiahla najlepšia
+validačná strata hodnotu \(0.422\), pričom zodpovedajúca strata na testovacej množine
+bola \(0.437\).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.7\textwidth]{figures/learning_curve.png}
+  \caption{Treningova krivka}
+  \label{loss_curve}
+\end{figure}
+
+Relatívne malý rozdiel medzi validačnou a testovacou stratou možno považovať za priaznivý znak.
+Naznačuje, že model sa výrazne nepretrénoval na tréningové dáta a že naučená reprezentácia si
+zachovala určitú mieru generalizácie aj pri vzorkách, ktoré počas tréningu neboli videné. Samotné
+numerické hodnoty straty však nepostačujú na úplné posúdenie kvality riešenia, pretože pri tomto
+type úlohy je dôležité nielen to, aby rekonštrukcia bola globálne blízka referenčnému tvaru, ale aj
+to, aby bola anatomicky presná a dostatočne lokalizovaná v oblasti defektu.
+
+\section{Kvalitatívna analýza výsledkov}
+
+Kvalitatívna analýza ukázala, že navrhnutý model dokázal vo väčšine prípadov produkovať globálne vierohodné rekonštrukcie
+celej lebky. Zachovaná časť lebky zvyčajne zostala v súlade so vstupnou poškodenou geometriou, čo zodpovedá návrhu architektúry,
+v ktorej sa veľká časť bodov priamo preberá z poškodenej lebky a ich nadmerný pohyb je dodatočne penalizovaný regularizačným
+členom. Tento aspekt riešenia možno považovať za úspešný, pretože model vo všeobecnosti nenarúšal už známu anatómiu a rafinačná
+fáza často prispela k plynulejšiemu prechodu medzi pozorovanou a generovanou časťou povrchu.
+
+Pri detailnejšom hodnotení sa však ukázalo, že kvalita rekonštrukcie implantátu výrazne závisí od charakteru použitých dát.
+Najvýraznejší problém sa objavil pri samotnej rekonštrukcii implantátu, kde po oddelení generovaných bodov od bodov prevzatých
+z poškodenej lebky bolo možné pozorovať, že predikovaná oblasť implantátu síce často zachytáva približnú polohu defektu, ale
+jej tvar býva v mnohých prípadoch príliš všeobecný a nedostatočne špecifický pre konkrétnu lebku. Namiesto presne ohraničenej
+rekonštrukcie chýbajúcej časti sa často objavovala širšia, hladšia a menej detailná plocha.
+
+Tento jav bol výrazný najmä pri vzorkách z datasetu TrainingSet (\ref{trainingset_coarse}, \ref{trainingset_refined}, \ref{trainingset_mesh}). Jedným z možných vysvetlení je samotná povaha tohto datasetu,
+v ktorom sa medzi jednotlivými vzorkami mení geometria lebiek, avšak charakter defektu zostáva vo veľkej miere podobný. Model
+tak počas tréningu pravdepodobne nebol nútený učiť sa dostatočne rozmanité lokálne rekonštrukčné situácie, ale mohol si osvojiť
+skôr všeobecný tvar chýbajúcej oblasti. Výsledné implantáty preto pri týchto vzorkách často pôsobili genericky a menej citlivo
+reagovali na individuálnu anatómiu konkrétnej lebky.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.7\textwidth]{figures/training_set_007_coarse.jpg}
+  \caption{Vzorka coarse}
+  \label{trainingset_coarse}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.7\textwidth]{figures/training_set_007_refined.jpg}
+  \caption{Vzorka refined}
+  \label{trainingset_refined}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.7\textwidth]{figures/training_set_007_mesh.jpg}
+  \caption{Vysledny mesh}
+  \label{trainingset_mesh}
+\end{figure}
+
+Na obrázkoch je možné pozorovať reprezentatívnu vzorku z datasetu TrainingSet v troch fázach spracovania: po coarse fáze, po
+refined fáze a po rekonštrukcii výsledného meshu. Už v coarse fáze je síce zrejmé, že model približne identifikuje oblasť
+chýbajúcej časti lebky, no predikovaný implantát má pomerne všeobecný charakter. V refined fáze dochádza k zlepšeniu
+usporiadania bodov a k plynulejšiemu napojeniu na zachovanú časť lebky, avšak ani v tejto fáze nie je implantát dostatočne
+špecifický. Po rekonštrukcii meshu sa tento efekt ešte zvýrazňuje, keď výsledný tvar pôsobí skôr ako hrubá aproximácia
+chýbajúcej oblasti než ako jej presná geometrická obnova. Tieto vizualizácie podporujú predpoklad, že pri dátach s podobným
+typom defektu sa model prikláňa ku generickejšiemu riešeniu.
+
+Naopak, pri vzorkách z datasetu SkullBreak (\ref{skullbreak_coarse}, \ref{skullbreak_refined}, \ref{skullbreak_mesh}) bolo možné pozorovať odlišné správanie modelu. Tento dataset obsahuje výrazne
+rozmanitejšie poškodenia lebky, ktoré sa líšia polohou, rozsahom aj tvarom defektu. Takáto variabilita pravdepodobne vedie
+k tomu, že model musí vo väčšej miere zohľadňovať konkrétny lokálny geometrický kontext vstupnej vzorky. V dôsledku toho
+pôsobili implantáty generované na týchto dátach konkrétnejšie a v niektorých prípadoch aj presnejšie zodpovedali skutočnému
+rozsahu chýbajúcej oblasti.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.7\textwidth]{figures/parietotemporal__002_coarse.PNG.jpg}
+  \caption{Vzorka coarse}
+  \label{skullbreak_coarse}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.7\textwidth]{figures/parietotemporal__002_refined.jpg}
+  \caption{Vzorka refined}
+  \label{skullbreak_refined}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.7\textwidth]{figures/parietotemporal__002_mesh.jpg}
+  \caption{Vysledny mesh}
+  \label{skullbreak_mesh}
+\end{figure}
+
+Pri vybranej vzorke z datasetu SkullBreak s parietotemporálnym defektom je možné sledovať ten istý postup vizualizácie: point
+cloud po coarse fáze, point cloud po refined fáze a výsledný mesh. V coarse fáze je rekonštrukcia ešte relatívne hrubá a slúži
+najmä ako počiatočný odhad chýbajúcej oblasti. Po refined fáze je však viditeľné presnejšie priestorové usporiadanie bodov v
+okolí defektu a lepšie prispôsobenie predikovaného implantátu okolitej geometrii lebky. Vo výslednom meshi potom implantát
+pôsobí menej genericky a viac rešpektuje konkrétnu lokalizáciu a tvar poškodenia. V porovnaní so vzorkou z TrainingSet teda
+táto ukážka naznačuje, že väčšia variabilita defektov môže viesť k anatomicky presvedčivejším rekonštrukciám.
+
+Z vizuálneho hľadiska sa teda ukázalo, že model je úspešnejší pri riešení globálnej úlohy doplnenia celej lebky než pri presnej
+rekonštrukcii detailného implantátu. Výstupné implantáty často pôsobili ako aproximácia chýbajúcej oblasti, nie ako jej presná
+geometrická obnova. Zároveň sa však ukázalo, že tento problém nie je rovnako výrazný pri všetkých typoch dát. Kým pri datasetoch
+s podobným charakterom defektu sa model prikláňal ku generickejším riešeniam, pri rozmanitejších defektoch dokázal v niektorých
+prípadoch vytvoriť konkrétnejšie a presvedčivejšie implantáty. To naznačuje, že diverzita tréningových dát môže mať významný
+vplyv na schopnosť modelu naučiť sa detailnejšiu a anatomicky špecifickejšiu rekonštrukciu.
+
+Ďalším pozorovaným problémom bola prítomnosť nadbytočných povrchových oblastí v okolí predikovaného implantátu. Tieto artefakty
+boli pozorovateľné už na úrovni point cloudov a po rekonštrukcii meshu sa stávali ešte zreteľnejšími. Typicky išlo o hladké,
+plošne rozšírené štruktúry presahujúce očakávané hranice implantátu. Hoci časť tohto efektu mohla byť zosilnená samotnou
+metódou rekonštrukcie meshu, experimenty ukázali, že problém vznikal už na úrovni predikovaných bodov. Rekonštrukcia meshu teda
+slabinu modelu predovšetkým zvýraznila, ale sama ju nespôsobila.
+
+Celkovo možno konštatovať, že navrhnutý model dosahuje presvedčivé výsledky pri globálnom dopĺňaní tvaru lebky, no jeho
+schopnosť presne rekonštruovať detailnú geometriu implantátu zostáva obmedzená. Kvalitatívna analýza zároveň naznačila, že táto
+slabina úzko súvisí s charakterom dát použitých pri tréningu a testovaní. Rozdiel medzi výsledkami na datasete TrainingSet a
+SkullBreak ukazuje, že vyššia variabilita defektov môže zlepšiť schopnosť modelu produkovať menej generické a konkrétnejšie
+implantáty.
+
+\section{Interpretácia výsledkov}
+
+Pozorované správanie modelu naznačuje, že sieť sa naučila najmä hrubý geometrický prior rekonštrukcie chýbajúcej oblasti, no
+nie vždy dostatočne pacientovo špecifickú podobu implantátu. Jedným z možných vysvetlení je charakter dostupných tréningových
+dát. Dataset SkullBreak obsahuje viacero preddefinovaných typov defektov, a preto sa model mohol čiastočne naučiť všeobecnú
+odpoveď pre daný typ poškodenia namiesto presného prispôsobenia sa individuálnej anatómii konkrétnej lebky. Tomu zodpovedalo
+aj vizuálne pozorovanie, že vzorky s podobne lokalizovanými defektmi často viedli k podobne vyzerajúcim implantátovým oblastiam.
+
+Ďalším dôležitým faktorom bol počet generovaných bodov. Vo finálnej konfigurácii model produkoval spolu 4096 bodov, pričom
+3072 bodov bolo prevzatých z poškodenej lebky a len 1024 bodov bolo generovaných na reprezentáciu chýbajúcej oblasti. Tento
+návrh bol zvolený s cieľom stabilizovať učenie a zachovať známu geometriu, no zároveň obmedzil rozlíšenie, s akým bolo možné
+popísať implantát. Pri jednoduchších defektoch to mohlo byť postačujúce, ale pri zložitejších alebo rozsiahlejších chýbajúcich
+oblastiach tento počet bodov pravdepodobne nestačil na zachytenie jemnejších lokálnych detailov. Výsledkom potom bol implantát,
+ktorý pokrýval správnu oblasť iba približne, no neobsahoval presnú povrchovú štruktúru.
+
+K tomuto správaniu pravdepodobne prispela aj samotná povaha použitej stratovej funkcie. Chamferova vzdialenosť je vhodná na
+porovnávanie point cloudov na globálnej úrovni, no sama osebe nemusí dostatočne penalizovať nedostatok detailu, nepresné
+ohraničenie alebo mierne priestorové rozšírenie predikovanej oblasti. Aj keď implantátovo orientované členy straty zlepšili
+lokalizáciu oproti čisto globálnemu cieľu, nezabránili úplne tomu, aby sa generované body rozložili do širšieho okolia defektu.
+
+Rafinačná grafová sieť zlepšila lokálnu konzistenciu a celkovú spojitosť predikcie, ale nedokázala úplne odstrániť nedostatky
+vznikajúce už v coarse fáze generovania. Jej hlavný prínos spočíval v jemnej korekcii a vyhladení výsledného point cloudu,
+nie vo vytváraní nových detailných štruktúr. Ak teda coarse reprezentácia implantátu zostala príliš všeobecná, samotná
+rafinácia už nebola schopná tento problém plnohodnotne vyriešiť.
+
+\section{Diskusia obmedzení a prínosov}
+
+Napriek uvedeným obmedzeniam nemožno výsledky považovať za neúspešné. Navrhnutý model konzistentne
+produkoval globálne zmysluplné rekonštrukcie lebky a v mnohých prípadoch správne identifikoval
+približnú oblasť chýbajúcej kraniálnej štruktúry. Výstupy teda neboli náhodné ani anatomicky
+irelevantné. Naopak, model sa naučil užitočné priestorové vzťahy medzi poškodenou a doplnenou
+geometriou a dokázal vytvárať vierohodné aproximácie chýbajúcej časti lebky.
+
+Z výskumného hľadiska je dôležité aj to, že experimenty pomerne jasne odhalili, kde sa nachádzajú
+hlavné limity navrhnutého prístupu. Ukázalo sa, že samotná rekonštrukcia celej lebky nie je
+postačujúca, ak je cieľom presne definovaný implantát. Zároveň sa potvrdilo, že implantátovo
+orientovaná supervízia síce pomáha, ale sama osebe ešte nezaručuje dostatočne ostrú lokalizáciu a
+detailnosť výsledku. Tieto zistenia sú cenné, pretože ukazujú smer ďalšieho vývoja. Zmysluplným
+pokračovaním by bolo najmä použitie expresívnejšej reprezentácie implantátu, zvýšenie počtu
+generovaných bodov, silnejšia supervízia zohľadňujúca hranicu defektu alebo architektúra, ktorá by
+generovala implantát priamo namiesto nepriamého odvodenia z rekonštrukcie celej lebky.
+
+\section{Zhrnutie}
+
+Vyhodnotenie ukázalo, že navrhnutá metóda dosiahla čiastočný úspech. Presvedčivejšie zvládla
+globálnu rekonštrukciu lebky než presnú a detailnú rekonštrukciu implantátu. Model dokázal zachovať
+známu anatómiu, doplniť chýbajúcu oblasť v hrubom meradle a vytvoriť výstupy, ktoré boli geometricky
+zmysluplné. Na druhej strane sa ukázalo, že generovaná implantátová oblasť býva často príliš
+všeobecná, hladká a priestorovo rozšírená oproti skutočnému defektu.
+
+Navrhnutý systém preto možno považovať za funkčný dôkaz realizovateľnosti zvoleného prístupu a za
+použiteľný technický základ pre ďalší výskum. Zároveň však výsledky naznačujú, že na dosiahnutie
+presnosti potrebnej pre praktické nasadenie by bolo potrebné ďalej zlepšiť najmä reprezentáciu
+implantátu, spôsob jeho generovania a formu supervízie počas tréningu.

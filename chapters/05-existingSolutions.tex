@@ -1,0 +1,154 @@
+% !TEX root = ../thesis.tex
+\chapter{Existujúce riešenia}\label{existing solutions}
+
+
+V posledných rokoch sa objavilo viacero výskumných prác a technických prístupov zameraných na automatizovanú
+generáciu 3D lebkových implantátov pomocou umelej inteligencie. Tieto riešenia kombinujú moderné techniky
+spracovania 3D dát s neurónovými sieťami, pričom cieľom je zjednodušiť a zrýchliť návrh individuálnych implantátov
+pri zachovaní vysokej anatomickej presnosti. V tejto kapitole budú predstavené niektoré z najvýznamnejších a
+najnovších prístupov, ktoré ukazujú praktickú využiteľnosť umelej inteligencie v oblasti kraniálnej chirurgie.
+
+\section{Trojrozmerné hlboké učenie na automatické generovanie geometrie lebečného implantátu}
+
+Chieh-Tsai Wu, Yau-Zen Chang z Neurochirurgického oddelenia, Nemocnice Chang Gung Memorial a Yao-Hung Yang, Yau-Zen Chang
+z Chang Gung Univerzity \cite{Wu2022} navrhli automatizovaný rámec na rekonštrukciu lebečných defektov pomocou trojrozmernej hlbokej
+neurónovej siete navrhnutej na volumetrické dokončenie tvaru. Primárnym cieľom ich metódy je rekonštruovať chýbajúcu
+časť poškodenej lebky predpovedaním celej anatomickej štruktúry a následnou extrakciou geometrie implantátu.
+
+\subsection{Reprezentácia a predspracovanie údajov}
+
+V tejto práci je geometria lebky reprezentovaná vo forme volumetrickej mriežky (volumetric grid) namiesto tradičneho surface meshu.
+Konkrétne sú modely lebky transformované na binárne voxelové mriežky, kde priestor je rozdeleny do kociek (voxelov)
+každý voxel kóduje informáciu o tom, či daný priestorový element patrí k lebke alebo k prázdnemu priestoru.
+Táto reprezentácia umožňuje efektívne využitie trojrozmerných konvolučných neurónových sietí, ktoré sa dokážu učiť
+priestorové vzťahy a štrukturálne charakteristiky priamo z volumetrických
+dát.
+
+Na trénovanie modelu autori vytvorili párové dátové vzorky pozostávajúce z kompletných objemov
+lebky a ich synteticky poškodených verzií. Defekty boli generované
+synteticky odstránením častí lebky pomocou preddefinovaných geometrických masiek s rôznou veľkosťou,
+tvarom a umiestnením. Tento prístup umožnil vytvorenie rozsiahlej trénovacej množiny, pričom zároveň
+zostala k dispozícii pôvodná kompletná lebka ako referenčná hodnota pre proces učenia.
+
+Pred vstupom do neurónovej siete boli všetky volumetrické reprezentácie lebky priestorovo normalizované a prevzorkované
+na jednotné rozlíšenie, čím sa zabezpečila konzistentnosť
+dát a stabilita trénovania.
+
+\subsection{Architektúta siete}
+
+Model rekonštrukcie je založený na trojrozmernej konvolučnej architektúre typu encoder–decoder, často označovanej ako
+volumetrický autoenkodér \ref{wu network arch}. Komponent encoder postupne znižuje priestorové rozlíšenie
+vstupného objemu a zároveň zvyšuje počet feature kanálov. Tento proces umožňuje neurónovej
+sieti extrahovať hierarchické reprezentácie, ktoré zachytávajú lokálne geometrické
+detaily aj globálnu anatomickú štruktúru.
+
+Komponent decoder vykonáva inverznú operáciu postupným zvyšovaním priestorového rozlíšenia (upsampling) a rekonštrukciou
+predikovaného kompletného objemu lebky. Na zachovanie štrukturálnych informácií počas rekonštrukcie
+sa používajú preskokové spojenia (skip connections) medzi zodpovedajúcimi vrstvami encoder a decoder. Tieto spojenia poskytujú
+decoderu priamy prístup k feature mapám s vysokým rozlíšením extrahovaným v skorších vrstvách
+siete, čím sa zlepšuje presnosť rekonštrukcie a minimalizuje strata geometrických detailov.
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.7\textwidth]{figures/skiped_connections.png}
+  \caption{Architektúra siete \cite{Wu2022}}
+  \label{wu network arch}
+\end{figure}
+
+Okrem toho architektúra obsahuje dilatované konvolučné vrstvy, ktoré zväčšujú receptívne pole bez zvýšenia výpočtovej náročnosti
+alebo zníženia priestorového rozlíšenia. Tento
+mechanizmus umožňuje modelu zachytiť dlhodosahové priestorové závislosti, čo je obzvlášť
+dôležité pri rekonštrukcii veľkých defektov, kde je nevyhnutné zohľadniť globálny anatomický
+kontext.
+
+Stratová funkcia je definovaná na úrovni voxelov a meria rozdiel medzi predpovedanou a skutočnou obsadenosťou voxelov.
+To povzbudzuje sieť k presnej rekonštrukcii celkovej štruktúry lebky a zároveň zachováva presné hranice medzi obsadenými a
+prázdnymi oblasťami.
+
+Keď model predpovedá kompletnú geometriu lebky, samotný implantát sa získa procesom geometrického odčítania. Konkrétne sa
+defektný objem lebky odčíta od rekonštruovaného kompletného objemu lebky. Výsledok tejto operácie zodpovedá chýbajúcej oblasti,
+ktorá predstavuje tvar implantátu.
+
+\section{Automatic Cranial Implant Generation Using Point Cloud Diffusion Models}
+
+Friedrich a kol. (2023) navrhli metódu automatického generovania lebečných implantátov založenú na
+pravdepodobnostných modeloch difúzie s odšumovaním, ktoré pracujú s reprezentáciami point cloud
+geometrie lebky \cite{10.1007/978-3-031-43996-4_11}. Na rozdiel od metód založených na voxeloch, ktoré vyžadujú
+vysokú pamäť a často strácajú geometrické detaily, táto metóda používa riedke bodové mraky
+reprezentujúce povrch lebky, čo umožňuje efektívne spracovanie pri zachovaní presnosti tvaru.
+
+Jadrom metódy je podmienený difúzny model, ktorý sa učí rekonštruovať chýbajúcu geometriu
+prostredníctvom iteračného procesu odšumovania \ref{denoising}. Počas trénovania sa k reprezentáciám bodového mraku
+kompletných lebiek postupne pridáva šum a neurónová sieť sa učí tento proces obrátiť. Počas inferencie
+model začína s náhodne vzorkovanými bodmi a postupne ich spresňuje do anatomicky konzistentných
+štruktúr, podmienených známymi oblasťami chybnej lebky. To umožňuje sieti generovať pravdepodobné
+chýbajúce oblasti pri zachovaní pôvodnej anatomickej štruktúry.
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=1\textwidth]{figures/Diffusion.jpeg}
+  \caption{Proces odšumovania difúzneho modelu \cite{10.1007/978-3-031-43996-4_11}}
+  \label{denoising}
+\end{figure}
+
+Po rekonštrukcii kompletného bodového mraku lebky dodatočná voxelizačná sieť prevedie vygenerovaný
+bodový mrak na volumetrickú reprezentáciu. Toto sa dosahuje pomocou modulu neutrálneho prevzorkovania
+a diferencovateľného Poissonovho riešiča, ktorý rekonštruuje súvislý povrch z vygenerovaných bodov.
+Geometria implantátu sa potom extrahuje odčítaním defektnej lebky od rekonštruovanej kompletnej
+lebky, čím sa vytvorí model implantátu špecifický pre pacienta.
+
+\section{PoinTr: Diverse Point Cloud Completion with Geometry-Aware Transformers}
+
+Yu a kol. (2021) navrhli PoinTr, framework hlbokého učenia na rekonštrukciu kompletných 3D objektov z neúplných bodových mračien
+pomocou architektúry založenej na transformátoroch~\cite{yu2021pointr}. Na rozdiel od prístupov založených na voxeloch, ktoré diskretizujú priestor
+do pravidelných mriežok, táto metóda pracuje priamo s bodovými mračnami, pričom zachováva geometrickú presnosť a vyhýba sa
+obmedzeniam rozlíšenia.
+
+Vstupné bodové mračno sa najprv rozdelí na lokálne oblasti, pričom každá je reprezentovaná vektorom prvkov nazývaným bodový
+proxy. Tieto proxy kódujú geometrickú štruktúru aj priestorovú polohu. Proxy sú potom spracované transformátorovým kodérom,
+ktorý používa mechanizmy vlastnej pozornosti na modelovanie vzťahov medzi rôznymi časťami objektu. To umožňuje sieti zachytiť
+globálny kontext tvaru a pochopiť štrukturálne závislosti medzi vzdialenými oblasťami.
+
+Dekodér predpovedá prvky zodpovedajúce chýbajúcim oblastiam pomocou "cross-attention" medzi kódovanými vstupnými prvkami a
+naučenými vloženými dotazmi. Tieto dotazy predstavujú potenciálne chýbajúce štruktúry a sú dynamicky generované na základe
+vstupnej geometrie. Pre zlepšenie presnosti rekonštrukcie model zahŕňa geometricky uvedomelý pohľad, ktorý okrem naučených
+sémantických prvkov explicitne zohľadňuje priestorové vzťahy medzi susednými oblasťami.
+
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=1\textwidth]{figures/PoinTr.PNG}
+  \caption{PoinTr sieť ~\cite{yu2021pointr}}
+  \label{pointr}
+\end{figure}
+
+Po predpovedaní chýbajúcich prvkov rekonštrukčný modul generuje husté sady bodov reprezentujúce chýbajúcu geometriu. Konečný
+dokončené mračno bodov sa získa kombináciou pôvodných vstupných bodov s predpovedanými bodmi. Sieť sa trénuje pomocou párových
+neúplných a úplných mračien bodov a presnosť rekonštrukcie sa optimalizuje pomocou "chamfer distance", ktorá meria geometrickú
+podobnosť medzi sadami bodov Celkovú architektúra siete vyzerá následovne \ref{pointr}.
+
+\section{Rekonštrukcia lebky pomocou hlbokého učenia so symetrickými priorami}
+
+Významná línia výskumu v oblasti rekonštrukcie kraniálnych defektov využíva približnú bilaterálnu symetriu ľudskej lebky. Wodzinski
+et al.~\cite{wodzinski2025symmetry} navrhujú metódu založenú na hlbokom učení, ktorá explicitne integruje symetrické obmedzenia do
+procesu rekonštrukcie. Kľúčovou myšlienkou tohto prístupu je rozšíriť štandardnú rekonštrukciu založenú na neurónových sieťach zavedením
+naučiteľného modelu symetrie. Namiesto predpokladu pevne danej roviny symetrie metóda trénuje neurónovú sieť na odhad symetrie lebky
+priamo z dát. Táto naučená symetria môže byť integrovaná do rekonštrukčného procesu buď ako dodatočná stratová funkcia počas trénovania,
+alebo ako krok spresnenia aplikovaný na predikovanú geometriu. Z architektonického hľadiska metóda vychádza z konvolučných neurónových
+sietí navrhnutých pre volumetrické dáta a rozširuje ich o symetricky orientované obmedzenia. Model spracováva objemové dáta poškodenej
+lebky a predikuje rekonštruovanú kompletnú lebku, pričom súčasne zabezpečuje konzistenciu medzi zodpovedajúcimi oblasťami naprieč
+odhadovanou rovinou symetrie \ref{symetry network}. Zahrnutie symetrie poskytuje silný anatomický prior, čo je obzvlášť prínosné v prípadoch, keď chýbajú
+veľké časti lebky. Experimentálne výsledky ukazujú, že rekonštrukcia so zohľadnením symetrie výrazne zlepšuje kvantitatívne metriky,
+ako sú Dice koeficient a Hausdorffova vzdialenosť, v porovnaní so základnými metódami. Navyše, tento prístup dosahuje porovnateľný
+výkon so súčasnými najlepšími metódami (state-of-the-art), pričom vyžaduje výrazne nižšie výpočtové zdroje.
+Napriek týmto výhodám majú metódy založené na symetrii inherentné obmedzenia. Spoliehajú sa na predpoklad, že lebka je približne
+symetrická, čo nemusí platiť v prípadoch závažných poranení, vrodených anomálií alebo patologických
+deformácií. V dôsledku toho môžu takéto metódy poskytovať menej presné rekonštrukcie, ak je
+predpoklad symetrie porušený.
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=1\textwidth]{figures/wodzinsky.png}
+  \label{symetry network}
+  \caption{Architektúra - Hlboké ucenie so symetrickými priorami ~\cite{wodzinski2025symmetry}}
+\end{figure}

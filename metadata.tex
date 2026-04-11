@@ -1,0 +1,76 @@
+%% Document Metadata
+
+%% The location of your Assignment Statement (scanned as image)
+% \thesisspec{figures/thesisspec.png}
+
+%% Uncomment the following line for the final version without colored links
+% \def\printable{}
+
+\title{Generovanie 3D lebečných implantátov pomocou grafových neurónových sietí}{Generovanie 3D lebečných implantátov pomocou grafových neurónových sietí}
+\thesis{Master thesis}{Diplomová práca}  % typ prace
+
+\author[Bc.]{Daniel}{Čučvara}[]
+\supervisor{Ing. Marek Ružička, PhD.}  % veduci prace
+% \consultant{Leslie Lamport}  % konzultant
+% \college{University of Žilina}{Žilinská univerzita}  % univerzita
+% \faculty{Faculty of Electrical Engineering and informatics}{Fakulta elektrotechniky a informatiky}  % fakulta
+% \department{Department of Computers and Informatics}{Katedra počítačov a informatiky}  % katedra
+% \departmentacr{DCI}{KPI}  % skratka katedry
+\submissiondate{23}{4}{2026}
+% \fieldofstudy{Informatika}
+% \studyprogramme{Informatika}
+% \city{Košice}  % mesto
+
+\keywords{%
+  % english
+  cranial reconstruction, graph neural networks, deep learning
+}{%
+  % slovak
+  kraniálna rekonštrukcia, grafové neurónové siete, hlboké učenie
+}
+
+\declaration{
+Čestne vyhlasujem, že som túto diplomovú prácu spracoval samostatne na základe získaných teoretických vedomostí a
+že všetku použitú literatúru a ďalšie pramene som v diplomovej práci vyznačil.
+  \vspace{2cm}
+
+  \noindent
+  Košice, 23.4.2026
+  \hfill
+  \begin{minipage}{5cm}
+  \centering
+  ................................\\
+  Vlastnoručný podpis
+  \end{minipage}
+
+}
+
+\abstract{%
+  % english
+  The aim of this master’s thesis was to develop a method for generating 3D cranial implants from defective skull
+  models using graph neural networks. The proposed approach combines defective skull point cloud completion with
+  subsequent deformation and refinement performed by a graph neural network-based model. The thesis analyzes
+  conventional approaches to cranial implant modeling as well as modern deep learning methods for 3D geometry
+  reconstruction. The practical part includes 3D data processing, dataset preparation, model architecture design,
+  implementation of the training process, and evaluation of the obtained results. The results showed that the proposed
+  model is capable of producing globally plausible skull reconstructions in multiple cases; however, precise
+  reconstruction of detailed implant geometry remains challenging and strongly depends on the nature of the data used.
+
+}{%
+  % slovak
+  Cieľom tejto diplomovej práce bolo vytvoriť metódu na generovanie 3D lebečných implantátov z poškodených modelov
+  lebky s využitím grafových neurónových sietí. Navrhnutý prístup kombinuje dopĺňanie bodového mračna poškodenej
+  lebky s následnou deformáciou a spresnením výstupu pomocou modelu založeného na grafových neurónových sieťach.
+  V práci boli analyzované konvenčné prístupy k modelovaniu kraniálnych implantátov, ako aj moderné metódy hlbokého
+  učenia pre rekonštrukciu 3D geometrie. Praktická časť zahŕňala spracovanie 3D dát, prípravu datasetov, návrh
+  architektúry modelu, implementáciu trénovacieho procesu a vyhodnotenie výsledkov. Výsledky ukázali, že model dokáže
+  vo viacerých prípadoch vytvoriť globálne vierohodnú rekonštrukciu lebky, avšak presná rekonštrukcia detailnej
+  geometrie implantátu zostáva náročná a výrazne závisí od charakteru použitých dát.
+}
+
+\acknowledgment{%
+  Na tomto mieste by som rád poďakoval svojmu vedúcemu práce, Ing. Marekovi Ružičkovi, PhD., za jeho odborné vedenie,
+  cenné rady a čas venovaný počas riešenia tejto záverečnej práce.
+  Zároveň by som sa chcel poďakovať TUKE za poskytnutie potrebných nástrojov, technického zázemia a vhodných podmienok,
+  ktoré mi umožnili venovať sa tejto téme počas štúdia.
+}

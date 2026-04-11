@@ -1,0 +1,252 @@
+\chapter{Neurónové siete}\label{neuralNetworks}
+Umelé neurónové siete predstavujú triedu modelov strojového učenia navrhnutých na aproximáciu
+zložitých matematických vzťahov medzi vstupmi a výstupmi~\cite{goodfellow2016dl,shalev2014ml}. Ich štruktúra je inšpirovaná biologickými
+nervovými systémami~\cite{zou2009}, najmä spôsobom, akým neuróny spracovávajú a prenášajú informácie. Umelé
+neurónové siete sú však čisto matematické konštrukty, ktoré fungujú prostredníctvom numerických
+výpočtov, a nie biologických procesov.
+
+Základným účelom neurónovej siete je naučiť sa funkciu, ktorá mapuje vstupné dáta na požadovaný
+výstup~\cite{goodfellow2016dl}. Táto funkcia nie je explicitne definovaná programátorom. Namiesto toho sa sieť učí analýzou
+príkladov a úpravou svojich vnútorných parametrov. Táto vlastnosť robí neurónové siete obzvlášť
+účinnými v oblastiach, kde je ťažké alebo nemožné vytvoriť explicitné riešenia založené na
+pravidlách, ako je analýza obrazu, rozpoznávanie reči a trojrozmerná geometrická rekonštrukcia.
+
+V kontexte medicínskych aplikácií sa neurónové siete široko používajú na analýzu medicínskych
+obrazov, rekonštrukciu anatomických štruktúr a generovanie modelov špecifických pre pacienta.
+
+Proces trénovania neurónovej siete pozostáva z nasledujúcich krokov~\cite{shalev2014ml}:
+
+\begin{enumerate}
+  \item Vstupné dáta sú privedené na vstup neurónovej siete.
+  \item Dopredná propagácia vypočíta predikovaný výstup na základe aktuálnych parametrov siete.
+  \item Funkcia straty kvantifikuje rozdiel medzi predikovaným a skutočným výstupom.
+  \item Spätná propagácia vypočíta gradienty funkcie straty vzhľadom na jednotlivé parametre siete.
+  \item Optimalizačný algoritmus aktualizuje parametre siete s cieľom minimalizovať funkciu straty.
+  \item Tento proces sa opakuje, až kým model nedosiahne konvergenciu alebo požadovanú presnosť.
+\end{enumerate}
+
+V tejto kapitole budú podrobne opísané jednotlivé kroky a pojmy využívané v procese trénovania
+neurónovej siete.
+
+\section{Neurón}
+Základnou výpočtovou jednotkou neurónovej siete je umelý neurón. Každý neurón prijíma sadu vstupných
+hodnôt a produkuje jednu výstupnú hodnotu. Neurón vykonáva váženú kombináciu svojich vstupov, po
+ktorej nasleduje aplikácia nelineárnej transformácie~\cite{glorot2011relu}.
+
+Formálne neurón vypočíta nasledujúcu operáciu:
+
+\vspace{3pt}
+\begin{equation}
+  y = \phi\left(\sum_{i=1}^{n} w_i x_i + b\right)
+\end{equation}
+\vspace{3pt}
+
+kde:
+$x_i$ sú vstupy, $w_i$ sú trénovateľné parametre nazývané váhy (weights), b je posun (bias)
+ϕ je aktivačná funkcia
+
+Váhy určujú, ako silno každý vstup ovplyvňuje výstup. Počas trénovania sa tieto váhy automaticky
+upravujú, aby sa zlepšila presnosť predikcie. Parameter skreslenia umožňuje neurónu posúvať svoju
+odozvu nezávisle od vstupných hodnôt.
+
+Aktivačná funkcia zavádza do modelu nelinearitu. To je nevyhnutné, pretože mnohé vzťahy v reálnom
+svete sú nelineárne. Bez nelineárnych aktivačných funkcií by neurónové siete boli obmedzené na
+reprezentáciu iba jednoduchých lineárnych vzťahov bez ohľadu na ich veľkosť~\cite{goodfellow2016dl}.
+
+Medzi bežné aktivačné funkcie patria:
+
+\begin{itemize}
+  \item Usmernená lineárna jednotka (ReLU), ktorá pre záporné vstupy vydáva nulu a kladné vstupy prepúšťa nezmenené
+  \item Sigmoidná funkcia, ktorá mapuje hodnoty na rozsah medzi nulou a jednou
+  \item Hyperbolická tangensová funkcia, ktorá vytvára výstupy medzi mínus jednou a jednou
+\end{itemize}
+
+Z nich je ReLU najpoužívanejšia v moderných neurónových sieťach vďaka svojej výpočtovej
+efektívnosti a stabilnému gradientovému správaniu.
+
+\section{Štruktúra neurónových sietí}
+
+Jednotlivé neuróny sú organizované do vrstiev. Neurónová sieť sa zvyčajne skladá z troch hlavných
+typov vrstiev \ref{struktura_nn}:
+
+\begin{itemize}
+  \item vstupná vrstva
+  \item jedna alebo viac skrytých vrstiev
+  \item výstupná vrstva
+\end{itemize}
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.7\textwidth]{figures/NNStructure.PNG}
+  \caption{Architektúra siete}
+  \label{struktura_nn}
+\end{figure}
+
+
+Vstupná vrstva slúži ako rozhranie medzi sieťou a dátami. Prijíma surové vstupné hodnoty a odovzdáva
+ich ďalšej vrstve bez vykonávania zložitých transformácií ~\cite{goodfellow2016dl}.
+
+Skryté vrstvy vykonávajú väčšinu výpočtovej práce. Každá skrytá vrstva transformuje svoj vstup do
+novej reprezentácie, čo umožňuje sieti postupne extrahovať užitočné vlastnosti. V hlbokých
+neurónových sieťach je viacero skrytých vrstiev naskladaných dohromady, čo umožňuje sieti učiť sa
+hierarchické reprezentácie. Nižšie vrstvy sa zvyčajne učia jednoduché vlastnosti, zatiaľ čo hlbšie
+vrstvy sa učia zložitejšie a abstraktnejšie vzory.
+
+Výstupná vrstva vytvára konečnú predikciu. Jej štruktúra závisí od úlohy. Napríklad v regresných
+úlohách môže pozostávať z jedného neurónu, zatiaľ čo v klasifikačných úlohách môže obsahovať viacero
+neurónov zodpovedajúcich rôznym triedam.
+
+\section{Forward propagation}
+Proces, ktorým sa dáta pohybujú sieťou, sa nazýva šírenie dopredu. Počas tohto procesu sa vstupné
+hodnoty postupne prenášajú cez každú vrstvu. Každá vrstva aplikuje lineárnu transformáciu, po
+ktorej nasleduje nelineárna aktivačná funkcia ~\cite{ghojogh2024backprop} ~\cite{rumelhart1986}.
+
+Dopredná propagácia je proces, pri ktorom sa vstupné dáta postupne transformujú pomocou lineárnej transformácie a aktivačnej funkcie podľa vzťahu:
+
+\begin{equation}
+  \mathbf{z}^{(l)} = \mathbf{W}^{(l)} \mathbf{h}^{(l-1)} + \mathbf{b}^{(l)}
+\end{equation}
+
+\begin{equation}
+  \mathbf{h}^{(l)} = \phi\left(\mathbf{z}^{(l)}\right)
+\end{equation}
+
+\begin{itemize}
+  \item $\mathbf{h}^{(l-1)}$ = vstupný vektor do $l$-tej vrstvy (výstup predchádzajúcej vrstvy)
+  \item $\mathbf{W}^{(l)}$ = matica váh $l$-tej vrstvy
+  \item $\mathbf{b}^{(l)}$ = vektor posunov (bias) $l$-tej vrstvy
+  \item $\mathbf{z}^{(l)}$ = vektor lineárnej kombinácie vstupov $l$-tej vrstvy
+  \item $\mathbf{h}^{(l)}$ = výstupný vektor $l$-tej vrstvy (aktivácie)
+  \item $\phi$ = aktivačná funkcia
+  \item $l$ = index vrstvy neurónovej siete
+\end{itemize}
+
+Tento proces pokračuje, kým výstupná vrstva nevytvorí konečný výsledok. Propagácia dopredu definuje,
+ako sieť generuje predpovede na základe svojich aktuálnych parametrov.
+
+\section{Back Propagation a Loss Function}
+
+Trénovanie neurónovej siete je proces, v ktorom sa model učí optimálne hodnoty parametrov, ktoré
+minimalizujú chybu predikcie. Tento proces je založený na troch základných komponentoch: stratovej
+funkcii, spätnom šírení a optimalizačnom algoritme. Tieto komponenty spolu umožňujú sieti iteratívne
+zlepšovať svoj výkon úpravou svojich vnútorných parametrov, konkrétne váh a hodnôt skreslenia.
+
+Na vyhodnotenie kvality predpovedí sa používa stratová funkcia. Stratová funkcia meria rozdiel medzi
+predpovedaným výstupom a skutočnou cieľovou hodnotou.
+
+Výber stratovej funkcie závisí od úlohy. Medzi bežné príklady patria:
+\begin{itemize}
+  \item Mean Squared Error, používaná v regresných problémoch
+  \item Cross-Entropy Loss, používaná v klasifikačných úlohách
+  \item Chamfer Distance, používaná na porovnávanie mračien bodov
+\end{itemize}
+
+Proces úpravy parametrov siete je známy ako trénovanie. Trénovanie sa vykonáva pomocou algoritmu
+nazývaného spätné šírenie chyby v kombinácii s optimalizačnou metódou, ako je gradientný zostup.
+
+Spätné šírenie chyby vypočítava, koľko každá váha prispieva k celkovej chybe. To sa dosahuje výpočtom
+gradientov stratovej funkcie vzhľadom na každý parameter. Tieto gradienty označujú smer, ktorým by sa
+mali váhy upraviť, aby sa znížila chyba.
+
+Po výpočte gradientov sa váhy aktualizujú pomocou optimalizačného algoritmu. Jedným z najbežnejšie
+používaných optimalizátorov je Adam, ktorý automaticky prispôsobuje rýchlosť učenia pre každý
+parameter.
+
+Tento proces sa opakuje v mnohých iteráciách s použitím rôznych trénovacích príkladov. Postupom času
+sa sieť učí hodnoty parametrov, ktoré produkujú presné predpovede.
+
+\section{Typy}
+
+V závislosti od typu dát a charakteru riešeného problému sa v praxi využívajú rôzne typy neurónových sietí.
+Jednotlivé architektúry sa líšia spôsobom spracovania vstupov, výpočtovou náročnosťou aj oblasťami použitia.
+Pri úlohách rekonštrukcie 3D geometrie a generovania kraniálnych implantátov majú význam najmä konvolučné neurónové
+siete, generatívne adverzné siete a grafové neurónové siete. Nasledujúce podkapitoly stručne opisujú ich princíp,
+výhody a obmedzenia.
+
+% \subsection{Konvolučné neurónové siete (CNN)}
+% Konvolučné neurónové siete - Convolutional Neural Networks (CNNs) sa už dlho využívajú v analýze lekárskych obrazov, najmä na rozpoznávanie 2D
+% obrazu. Nedávno sa ich aplikácia rozšírila na 3D dáta, vďaka čomu sú užitočné na generovanie lebečných
+% implantátov. CNN demonštrujú vysokú presnosť pri rekonštrukcii defektov lebky a vytváraní implantátov, ktoré
+% dobre zodpovedajú anatomickej štruktúre pacienta. Po zaškolení môžu tieto siete automatizovať proces
+% generovania implantátov, čím sa výrazne zníži závislosť od ľudských odborníkov a urýchli sa výroba. Ich
+% účinnosť však závisí od prístupu k veľkému množstvu označených tréningových údajov, čo môže byť v oblasti
+% medicíny problém \cite{Zou2009}.
+
+% \subsection{Generatívne adverzné siete (GAN)}
+% Generative Adversarial Networks (GAN) \cite{creswell2018generative} ponúkajú ďalší prístup ku generovaniu lebečných implantátov tým, že
+% využívajú dve konkurenčné siete – generátor a diskriminátor – na vytváranie a overovanie implantátov. Jednou
+% z ich kľúčových výhod je ich schopnosť generovať syntetické dáta, ktoré môžu doplniť obmedzené množiny
+% tréningových dát a zlepšiť výkon modelu. Generátor dokáže vytvárať aj vysoko realistické 3D modely, ktoré sa
+% veľmi podobajú prirodzeným štruktúram lebky. Napriek týmto silným stránkam zostáva zabezpečenie štrukturálnej
+% integrity a medicínskej vhodnosti vytvorených implantátov výzvou. Okrem toho je známe, že GAN je ťažké
+% trénovať, často vyžadujú rozsiahle výpočtové zdroje a dlhé tréningové obdobia na dosiahnutie stabilných a
+% spoľahlivých výsledkov.
+
+% \subsection{Grafové neurónové siete (GNN)}
+% Grafové neurónové siete (GNN) poskytujú nový prístup k úlohám lekárskeho zobrazovania tým, že zachytávajú
+% zložité vzťahy v rámci 3D štruktúr. Ich schopnosť modelovať závislosti medzi rôznymi oblasťami lebky ich robí
+% obzvlášť sľubnými pre generovanie implantátov. GNN ponúkajú flexibilitu pri prispôsobovaní sa rôznym typom 3D
+% údajov, vďaka čomu sú použiteľné v rôznych scenároch kraniálnej chirurgie. Ich výpočtové nároky však môžu byť
+% značné, najmä pri práci s veľkými súbormi údajov. Rovnako ako v prípade CNN, výkon GNN je vysoko závislý od
+% dostupnosti dostatočných vysokokvalitných tréningových údajov, čo zostáva kľúčovou výzvou v lekárskych
+% aplikáciách\cite{zhang2023advancing}.
+
+
+\subsection{Typy architektúr neurónových sietí relevantné pre 3D rekonštrukciu}
+
+Rôzne architektúry neurónových sietí sú navrhnuté pre rôzne reprezentácie vstupných dát a učebné úlohy. V medicínskej 3D rekonštrukcii výber architektúry silne závisí od toho, ako je anatomická štruktúra reprezentovaná, napríklad ako voxelová mriežka, graf alebo bodové mračno. Keďže generovanie kraniálnych implantátov možno formulovať ako problém 3D rekonštrukcie, relevantných je viacero rodín architektúr, pričom každá má svoje silné stránky a obmedzenia \cite{lecun1998gradient}.
+
+\subsection{Konvolučné neurónové siete (CNN)}
+
+Konvolučné neurónové siete sú navrhnuté pre dáta s pravidelnou mriežkovou štruktúrou, ako sú 2D obrazy alebo 3D voxelové objemy. Ich kľúčovou operáciou je konvolúcia, pri ktorej sa naučiteľné jadro aplikuje lokálne na vstup s cieľom extrahovať priestorové príznaky. Pre 2D vstupnú mapu príznakov $x$ a jadro $K$ možno diskrétnu konvolúciu zapísať ako
+\begin{equation}
+y(i,j)=\sum_{m}\sum_{n} K(m,n),x(i-m,j-n).
+\end{equation}
+Analogickú formuláciu možno použiť aj v troch rozmeroch pre voxelové dáta. Keďže rovnaké jadro sa používa naprieč priestorovými pozíciami, CNN využívajú lokálnu konektivitu a zdieľanie parametrov, čo ich robí efektívnymi pre štruktúrované priestorové dáta \cite{lecun1998gradient}.
+
+V medicínskom zobrazovaní sa CNN široko používajú na segmentáciu, klasifikáciu a volumetrickú rekonštrukciu, pretože dáta z CT a MRI sú prirodzene reprezentované na pravidelných mriežkach. Pri generovaní kraniálnych implantátov môžu 3D CNN spracovávať voxelizované reprezentácie lebky a učiť sa rekonštruovať chýbajúce anatomické oblasti. Ich hlavnou výhodou je vysoký výkon pri práci so štruktúrovanými priestorovými dátami. Nevýhodou je, že voxelizácia môže zavádzať diskretizačné chyby a výrazne zvyšovať pamäťové nároky, najmä pri vysokom rozlíšení, čo môže znižovať geometrickú presnosť rekonštruovaného implantátu \cite{lecun1998gradient}.
+
+\subsection{Generatívne adversariálne siete (GAN)}
+
+Generatívne adversariálne siete modelujú generovanie dát ako súťaž medzi dvoma neurónovými sieťami: generátorom $G$, ktorý vytvára syntetické vzorky, a diskriminátorom $D$, ktorý sa snaží rozlíšiť reálne vzorky od generovaných. Ich pôvodný cieľ je definovaný ako minimaxový problém
+\begin{equation}
+\min_G \max_D V(D,G)=
+\mathbb{E}{x \sim p{\text{data}}}[\log D(x)] +
+\mathbb{E}_{z \sim p_z}[\log(1-D(G(z)))].
+\end{equation}
+Generátor sa snaží vytvárať výstupy podobné tréningovým dátam, zatiaľ čo diskriminátor sa snaží určiť, či je vzorka reálna alebo generovaná \cite{goodfellow2014generative}.
+
+Pre modelovanie kraniálnych implantátov sú GAN siete atraktívne, pretože dokážu modelovať komplexné distribúcie tvarov a môžu sa použiť aj na augmentáciu dát generovaním syntetických vzoriek. To je užitočné najmä v medicínskych aplikáciách, kde sú anotované 3D dáta často obmedzené. Na druhej strane je trénovanie GAN známe svojou nestabilitou a generované výstupy môžu pôsobiť realisticky, no zároveň postrádať anatomickú správnosť alebo štrukturálnu spoľahlivosť. V medicínskej rekonštrukcii je to zásadné obmedzenie, pretože samotný vizuálny realizmus nestačí a geometrická presnosť je kľúčová \cite{goodfellow2014generative}.
+
+\subsection{Grafové neurónové siete (GNN)}
+
+Grafové neurónové siete sú navrhnuté pre dáta reprezentované ako grafy, kde objekty pozostávajú z uzlov spojených hranami. To ich robí vhodnými pre nepravidelné štruktúry, ako sú siete (mesh) alebo susednostné grafy odvodené z 3D geometrie. Bežnou formuláciou učenia na grafoch je tzv. message passing, pri ktorom každý uzol aktualizuje svoju reprezentáciu agregáciou informácií od svojich susedov. Všeobecné pravidlo aktualizácie možno zapísať ako
+\begin{equation}
+h_i^{(l+1)} = \phi\left( W^{(l)} h_i^{(l)} +
+\sum_{j \in \mathcal{N}(i)} M^{(l)} h_j^{(l)} \right),
+\end{equation}
+kde $h_i^{(l)}$ je vektor príznakov uzla $i$ v vrstve $l$, $\mathcal{N}(i)$ je množina susedov uzla $i$ a $\phi$ je nelineárna aktivačná funkcia. Tento typ formulácie umožňuje sieti modelovať lokálne geometrické alebo relačné závislosti priamo na nepravidelných dátach \cite{kipf2017semi,gilmer2017neural}.
+
+Pre rekonštrukciu lebky sú GNN obzvlášť relevantné, pretože 3D anatomické štruktúry možno reprezentovať ako grafy pomocou priestorových susedností alebo konektivity siete (mesh). V takýchto nastaveniach môžu GNN zlepšovať geometriu šírením lokálnych štrukturálnych informácií medzi blízkymi bodmi alebo vrcholmi. Ich hlavnou výhodou je schopnosť zachovať relačnú štruktúru bez potreby prevodu dát do pravidelnej voxelovej mriežky. Nevýhodou však môže byť náročnosť konštrukcie grafu, výberu susedov a výpočtová zložitosť pri veľkých množinách bodov alebo modeloch s vysokým rozlíšením \cite{kipf2017semi,gilmer2017neural}.
+
+\subsection{Neurónové siete pre bodové mračná a doplnenie bodových mračien}
+
+Keďže navrhovaná metóda v tejto práci pracuje priamo s bodovými mračnami lebky, architektúry založené na bodoch sú obzvlášť relevantné. Bodové mračno možno reprezentovať ako neusporiadanú množinu 3D bodov
+\begin{equation}
+P={p_i \in \mathbb{R}^3 \mid i=1,\dots,N}.
+\end{equation}
+Na rozdiel od obrazov alebo voxelových mriežok nemajú bodové mračná pravidelnú susednostnú štruktúru, čo sťažuje priame použitie štandardnej konvolúcie \cite{qi2017pointnet}.
+
+PointNet rieši tento problém spracovaním každého bodu nezávisle pomocou zdieľaných viacvrstvových perceptrónov a následnou agregáciou globálnej informácie pomocou symetrickej funkcie, napríklad max pooling:
+\begin{equation}
+f(P) = \gamma\left(\max_{i=1,\dots,N} \phi(p_i)\right),
+\end{equation}
+kde $\phi$ mapuje každý bod do priestoru príznakov a $\gamma$ transformuje agregovaný globálny deskriptor. Použitie symetrickej agregačnej funkcie zabezpečuje invariantnosť modelu voči poradiu vstupných bodov, čo je kľúčová vlastnosť pri spracovaní bodových mračien \cite{qi2017pointnet}.
+
+Doplnenie bodového mračna rozširuje túto myšlienku z rozpoznávania na rekonštrukciu. Namiesto priradenia triedy neúplnému bodovému mračnu sieť predikuje kompletný 3D tvar z neúplných pozorovaní. Reprezentatívnou metódou je PCN, ktorá rekonštruuje kompletnú geometriu priamo z čiastočných bodových mračien pomocou architektúry enkóder--dekóder, ktorá najprv predikuje hrubý globálny tvar a následne ho spresňuje do hustejšieho bodového mračna. Táto stratégia od hrubého k jemnému je obzvlášť relevantná pri generovaní kraniálnych implantátov, kde možno chýbajúcu geometriu najprv odhadnúť globálne a potom ju lokálne vylepšiť \cite{yuan2018pcn}.
+
+Novšie metódy, ako napríklad PoinTr, formulujú doplnenie bodového mračna ako problém transformácie množiny na množinu a využívajú mechanizmy transformerov na modelovanie dlhodosahových geometrických vzťahov medzi pozorovanými a chýbajúcimi časťami. Tieto metódy zlepšujú schopnosť rekonštruovať komplexné tvary z riedkych alebo neúplných dát, hoci sú zvyčajne výpočtovo náročnejšie \cite{yu2021pointr}.
+
+\subsection{Vzťah k navrhovanej metóde}
+
+Metóda navrhovaná v tejto práci nepatrí výlučne do jednej z vyššie uvedených kategórií. Presnejšie ju možno opísať ako hybridný prístup, ktorý kombinuje doplnenie bodového mračna s grafovou geometrickou rafináciou. Fáza doplnenia predikuje globálne realistickú rekonštrukciu lebky z poškodeného vstupného bodového mračna, zatiaľ čo grafová neurónová časť vykonáva deformáciu alebo spresnenie s cieľom zlepšiť lokálnu geometrickú konzistenciu. Z tohto pohľadu je navrhovaná metóda najbližšia sieťam pre rekonštrukciu bodových mračien, pričom zároveň využíva princípy grafových neurónových sietí na modelovanie susednostných vzťahov počas spresňovania \cite{qi2017pointnet,yuan2018pcn,gilmer2017neural}.

@@ -1,0 +1,104 @@
+% !TEX root = ../thesis.tex
+
+\chapter{Používateľská príručka}\label{app:user.manual}
+
+Táto kapitola opisuje postup potrebný na spustenie implementovaného riešenia, od získania zdrojových kódov a dát až po rekonštrukciu vybranej vzorky a vizualizáciu výsledkov. Cieľom je umožniť používateľovi pripraviť prostredie, spustiť model a prezrieť si exportované výstupy.
+
+\section{Získanie zdrojových kódov}
+
+Zdrojové kódy projektu je potrebné najskôr stiahnuť z repozitára Git. To je možné vykonať príkazom
+
+\begin{verbatim}
+git clone https://github.com/DanielCucvara/diplomova-praca
+\end{verbatim}
+
+\section{Získanie datasetov}
+
+Datasety používané v práci je potrebné stiahnuť samostatne z príslušného úložiska:
+
+\begin{verbatim}
+https://drive.google.com/drive/folders/1mDjDyJGmCAOmAAJ0P-Fjb4kJ9aml5w0p?usp=sharing
+\end{verbatim}
+
+Po stiahnutí musia byť dáta umiestnené do adresárovej štruktúry projektu nasledovne:
+
+\begin{verbatim}
+outputs/
+processed/
+└── downsampled/
+    ├── skullbreak/
+    └── training_set/
+scripts/
+scripts_v2/
+src/
+\end{verbatim}
+
+Je dôležité, aby boli oba datasety uložené presne v týchto priečinkoch, keďže implementované skripty predpokladajú uvedenú štruktúru.
+
+\section{Príprava Python prostredia}
+
+Projekt bol vyvíjaný v prostredí jazyka Python. Odporúčanou verziou je Python 3.11. Pred spustením projektu je vhodné vytvoriť a aktivovať virtuálne prostredie.
+
+Na systéme Windows je možné použiť nasledujúce príkazy:
+
+\begin{verbatim}
+python -m venv .venv
+.\.venv\Scripts\activate
+\end{verbatim}
+
+Na systémoch Linux alebo macOS:
+
+\begin{verbatim}
+python3 -m venv .venv
+source .venv/bin/activate
+\end{verbatim}
+
+\section{Inštalácia závislostí}
+
+Po aktivácii virtuálneho prostredia je potrebné nainštalovať všetky potrebné knižnice. Ak projekt obsahuje súbor \texttt{requirements.txt}, závislosti je možné nainštalovať priamo príkazom
+
+\begin{verbatim}
+pip install -r requirements.txt
+\end{verbatim}
+
+Na inštaláciu potrebných knižníc je možné použiť nasledujúci príkaz:
+
+\begin{verbatim}
+pip install numpy scipy matplotlib trimesh open3d torch torchvision torchaudio
+\end{verbatim}
+
+\section{Spustenie rekonštrukcie}
+
+Po úspešnej príprave prostredia a dát je možné spustiť export rekonštruovaných meshov pomocou skriptu
+
+\begin{verbatim}
+python scripts_v2/export_meshes.py --split outputs/splits/full_completion_split_seed42_v10_10.json --subset test
+\end{verbatim}
+
+
+Po spustení skriptu sa zobrazí zoznam testovacích vzoriek datasetu. Z tohto
+zoznamu je možné vybrať konkrétnu vzorku, pre ktorú má byť vygenerovaný
+implantát. Pre zvolenú vzorku sú následne relevantné výstupné súbory
+exportované do priečinka \texttt{outputs/picked\_sample\_exports}, kde sa nachádzajú dáta určené na
+ďalšiu analýzu a vizualizáciu výsledkov.
+
+\section{Vizualizácia výsledkov}
+
+Na vizualizáciu exportovaných súborov je možné použiť program MeshLab, ktorý umožňuje pohodlné prezeranie bodových mračien aj polygonálnych meshov. Používateľ môže v programe otvoriť exportované súbory a vizuálne porovnať vstupnú poškodenú lebku, rekonštruovaný tvar aj výsledný implantát.
+
+Okrem programu MeshLab je možné použiť aj iný vhodný nástroj na prezeranie 3D dát, napríklad CloudCompare, Blender alebo iný softvér podporujúci formáty využívané v projekte.
+
+\section{Zhrnutie postupu}
+
+Celý proces použitia navrhnutého riešenia možno stručne zhrnúť do nasledujúcich krokov:
+
+\begin{enumerate}
+  \item stiahnuť zdrojové kódy projektu z Git repozitára,
+  \item stiahnuť datasety a umiestniť ich do správnej adresárovej štruktúry,
+  \item vytvoriť a aktivovať virtuálne prostredie Python,
+  \item nainštalovať potrebné knižnice,
+  \item spustiť exportný skript pre rekonštrukciu,
+  \item nájsť exportované súbory v priečinku \texttt{outputs/picked\_sample\_exports},
+  \item otvoriť výsledky v programe MeshLab alebo inom nástroji na vizualizáciu 3D dát.
+\end{enumerate}
+

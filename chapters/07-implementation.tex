@@ -1,0 +1,401 @@
+\chapter{Implementácia}
+
+Táto kapitola opisuje kompletnú implementáciu navrhovaného systému na generovanie kraniálnych
+implantátov – od prípravy dát a organizácie datasetu až po návrh modelu, jeho trénovanie,
+inferenciu a export finálnych výstupov. Cieľom implementácie bolo vytvoriť praktický pipeline,
+ktorý prijíma poškodenú lebku reprezentovanú ako point cloud a produkuje plausibilnú rekonštrukciu
+chýbajúcej kraniálnej oblasti. Finálny systém bol navrhnutý ako framework na dopĺňanie point cloudov
+s grafovou rafináciou, podporený deterministickým rozdelením datasetu, návrhom stratovej funkcie a
+post-processing krokmi pre vizualizáciu a ďalšiu analýzu.
+
+\section{Vývojové prostredie}
+
+Implementácia a experimentálne overovanie navrhnutého riešenia neprebiehali iba na lokálnom
+počítači, ale aj s využitím vysokovýkonnej výpočtovej infraštruktúry. V rámci riešenia bol umožnený
+prístup k superpočítaču Devana, ktorý je súčasťou HPC prostredia Slovenskej akadémie vied. Toto
+prostredie je určené na realizáciu náročných výpočtových úloh vo vedeckom výskume a poskytuje
+používateľom prístup k výpočtovým uzlom, projektovo prideľovaným zdrojom, úložisku dát a nástrojom
+na správu a spúšťanie výpočtových úloh. Vzhľadom na výpočtovú náročnosť tréningu neurónových sietí a
+potrebu opakovane vykonávať experimenty nad viacerými konfiguráciami modelu predstavovalo takéto
+prostredie vhodné zázemie pre realizáciu praktickej časti práce.
+
+Výpočty na HPC klastri boli organizované formou úloh spúšťaných prostredníctvom systému na správu
+výpočtových úloh. Tento spôsob práce umožnil efektívne plánovanie behov, lepšiu kontrolu nad
+použitými zdrojmi a reprodukovateľnejšie vykonávanie experimentov. Súčasne poskytol možnosť oddeliť
+samotný vývoj a ladenie kódu od výpočtovo náročného tréningu finálnych modelov. V praxi to
+znamenalo, že lokálne prostredie bolo vhodné najmä na implementáciu, testovanie a menšie
+experimenty, zatiaľ čo rozsiahlejšie tréningy a vybrané výpočtovo náročnejšie behy boli realizované
+na HPC infraštruktúre.
+
+Samotná implementácia bola realizovaná v programovacom jazyku Python. Na návrh a trénovanie
+neurónových sietí bola použitá knižnica \texttt{PyTorch}, spracovanie grafových operácií a
+point-cloudových štruktúr bolo implementované pomocou \texttt{PyTorch Geometric} a pri práci s 3D
+geometriou, vizualizáciou a rekonštrukciou meshov bola využitá knižnica \texttt{Open3D}.
+Táto kombinácia nástrojov umožnila pokryť celý pipeline navrhnutého riešenia od načítania a
+spracovania dát až po tréning modelu, inferenciu a export výsledkov.
+
+Z hľadiska organizácie bol kód rozdelený do viacerých samostatných modulov podľa ich funkcie.
+Osobitne boli implementované časti zodpovedné za načítanie a preprocessing dát, definície modelov,
+tréningové skripty a export výsledkov. Takéto členenie zjednodušilo experimentovanie s rôznymi
+variantmi architektúry a zároveň uľahčilo opakované spúšťanie experimentov v HPC prostredí.
+Vývojové prostredie tak bolo navrhnuté nielen s dôrazom na samotnú implementáciu modelu, ale aj na
+reprodukovateľnosť, správu experimentov a efektívne využitie dostupných výpočtových zdrojov.
+
+Implementácia bola vyvinutá v jazyku Python s využitím ekosystému PyTorch. Trénovanie neurónovej
+siete bolo realizované pomocou knižnice \texttt{PyTorch}, spracovanie grafov point cloudov pomocou
+\texttt{PyTorch Geometric} a rekonštrukcia meshov alebo vizualizačné post-processing operácie boli
+podporené knižnicou \texttt{Open3D}. Celý kód bol organizovaný do viacerých logických modulov.
+Načítavanie dát a preprocessing boli implementované v balíku \texttt{src/data}, definície modelov
+sa nachádzali v \texttt{src/models} a hlavné experimentálne skripty boli uložené v adresári
+\texttt{scripts\_v2}. Toto rozdelenie umožnilo iteratívne upravovať jednotlivé časti pipeline bez
+potreby prepisovania celého systému.
+
+\section{Konverzia datasetu}
+\label{sec:convert_downsample_sk}
+
+Vstupné dáta sú segmentácie v objemovom formáte \texttt{.nrrd}. Samotný model ale pracuje s
+povrchovou geometriou, preto je prvým krokom konverzia na mesh a následne na point cloud.
+
+\subsection*{Konverzia NRRD na downsamplovaný mesh}
+
+Skript \texttt{scripts/convert\_downsample.py} zabezpečuje konverziu a downsampling. Funkcia
+\texttt{nrrd\_to\_mesh\_downsampled} načíta objem, podľa potreby ho downsampluje (aby sa rozlíšenie
+priblížilo k \(256^3\) voxelom) a pomocou Vedo vytvorí isosurface pri prahu \texttt{0.5}. Následne
+vykoná decimáciu na cieľový počet vrcholov a mesh vyhladí.
+
+Cieľový počet vrcholov sa volí podľa typu objektu (kompletná lebka, defektná lebka, implantát).
+Kompletná lebka dostáva najvyšší rozpočet, implantát najnižší. Tým sa dosiahne rozumný kompromis
+medzi detailom a rýchlosťou ďalšieho spracovania.
+
+
+\subsection*{Mesh na PyTorch Geometric \texttt{Data}}
+Druhá kľúčová funkcia \texttt{mesh\_to\_graph} načíta mesh, extrahuje vrcholy a pokúsi sa získať aj
+faces (\texttt{faces}, \texttt{cells}, \texttt{polygons}). Zo zoznamu tvárí sa vytvorí zoznam hrán,
+ktorý sa premení na \texttt{edge\_index}. Ak faces chýbajú alebo z nich nie je možné zostaviť
+rozumnú topológiu, skript jednoducho vytvorí point cloud bez hrán.
+
+Výstupom je objekt \texttt{Data} s \texttt{pos} (súradnice vrcholov) a prípadne \texttt{edge\_index}.
+Na tento objekt je potom naviazaný ďalší pipeline.
+
+\section{Vstupné dáta a organizácia datasetu}
+
+Implementácia pracuje s point cloudmi uloženými ako serializované objekty \texttt{Data} z knižnice
+PyTorch Geometric. Každá vzorka pozostáva z jednej alebo viacerých nasledujúcich komponentov:
+poškodená lebka, kompletná lebka a – ak je dostupný – referenčný implantát (ground-truth). Point
+cloudy sú uložené ako množiny 3D súradníc v atribúte \texttt{pos}. Táto reprezentácia bola zvolená
+preto, že je jednoduchá, pamäťovo efektívna a vhodná pre point-based neurónové architektúry.
+
+V implementácii boli použité dva datasety. Prvým bol interný párový dataset, v kóde označený ako
+\texttt{TrainingSet}. Tento dataset obsahuje páry poškodených, kompletných lebiek a implantátov - slúži ako
+základný zdroj trénovacích dát. Druhým datasetom bol \texttt{SkullBreakDataset},
+ktorý obsahuje synteticky generované kraniálne defekty pre rôzne kategórie poškodení a zároveň
+poskytuje aj zodpovedajúcu geometriu implantátu. Rôzne druhy defektov robia tento
+dataset obzvlášť vhodným pre implantátovo orientované učenie.
+
+Interná štruktúra dátových adresárov bola štandardizovaná tak, aby bolo možné oba datasety načítať
+cez spoločné rozhranie. Pre tréningový dataset implementácia očakávala podadresáre obsahujúce
+kompletné lebky a poškodené lebky. V prípade datasetu SkullBreak bola štruktúra komplexnejšia –
+obsahovala poškodené lebky a implantáty organizované podľa typu defektu.
+
+\begin{figure}[htbp]
+  \centering
+
+  \begin{minipage}[t]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures/training_set.jpg}
+    \caption{Štruktúra training\_set datasetu.}
+    \label{fig:training-set-structure}
+  \end{minipage}
+  \hfill
+  \begin{minipage}[t]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures/skullbreak.jpg}
+    \caption{Štruktúra skullbreak datasetu.}
+    \label{fig:skullbreak-structure}
+  \end{minipage}
+
+\end{figure}
+
+Pre každý dataset bol implementovaný samostatný loader. Loader tréningového datasetu bol zodpovedný
+za vyhľadanie všetkých správne spárovaných poškodených a kompletných lebiek a za výpočet
+normalizačných štatistík. Loader pre SkullBreak dataset iteroval cez všetky kompletné lebky a
+kontroloval existenciu zodpovedajúcej poškodenej lebky a implantátu pre každý podporovaný typ
+defektu. Do datasetu boli zaradené iba validné trojice. Tento explicitný krok párovania sa ukázal
+ako kľúčový pre debugging a reprodukovateľnosť.
+
+\section{Normalizácia a geometrické zarovnanie}
+
+Pred vstupom dát do neurónovej siete sa vykonalo niekoľko preprocessing krokov. Prvým krokom bola
+normalizácia. Priemerná hodnota a štandardná odchýlka boli vypočítané z pozícií bodov v tréningovom
+datasete a následne použité aj pre dataset SkullBreak, aby všetky vzorky ležali v porovnateľnom
+rozsahu súradníc. Tento prístup pomohol predísť numerickej nestabilite a zjednodušil optimalizáciu.
+
+Druhým preprocessing krokom bolo priestorové centrovanie. Vo finálnej verzii implementácie boli
+všetky point cloudy patriace jednej vzorke centrované vzhľadom na poškodenú lebku. Konkrétne sa
+vypočítal centroid poškodenej lebky a tento vektor bol následne odpočítaný od poškodenej lebky,
+kompletnej lebky aj implantátu. Táto transformácia zachovala relatívnu geometriu objektov, ale
+odstránila nepotrebnú variabilitu spôsobenú globálnou transláciou. Vďaka tomu sa sieť mohla
+sústrediť na štruktúru chýbajúcej oblasti namiesto absolútnych súradníc v priestore skenera.
+
+Tieto preprocessing kroky boli integrované priamo do dataset tried, čo znamenalo, že každá vzorka
+vrátená loaderom bola už normalizovaná a centrovaná. Tento návrh zjednodušil tréningové skripty,
+pretože model mohol vždy predpokladať rovnaký formát vstupu.
+
+\section{Deterministické rozdelenie datasetu}
+
+Jedným z neskorších, ale dôležitých vylepšení implementácie bol prechod od jednoduchého náhodného
+rozdelenia datasetu k deterministickému rozdeleniu založenému na stabilných identifikátoroch
+vzoriek. Spočiatku boli dáta rozdelené pomocou štandardných náhodných metód. Tento prístup však môže
+viesť k nestabilnému vyhodnocovaniu, ak sa zmení poradie dát alebo sa do datasetu pridajú nové
+vzorky. Keďže reprodukovateľnosť je pri experimentálnej práci kľúčová, bol implementovaný
+deterministický spôsob rozdelenia.
+
+Finálne riešenie najprv spojilo tréningový dataset a SkullBreak dataset do jedného wrapper datasetu
+s explicitnými reťazcovými identifikátormi. Pre interný dataset bol identifikátor odvodený z názvu
+súboru kompletnej lebky. Pre vzorky zo SkullBreak datasetu identifikátor obsahoval aj typ defektu,
+čo zabezpečilo, že rôzne defekty tej istej lebky boli považované za odlišné vzorky. Následne sa
+rozdelenie určilo pomocou hashovacej funkcie mapujúcej identifikátor na interval \([0,1]\). Na
+základe tejto hodnoty bola každá vzorka priradená do tréningovej, validačnej alebo testovacej
+množiny.
+
+\section{Architektúra modelu}
+
+Finálny model bol implementovaný ako dvojstupňová sieť na dopĺňanie point cloudov s názvom
+\texttt{CompletionFullGNN}. Základnou myšlienkou návrhu bolo kombinovať hrubú rekonštrukciu
+(coarse completion) s následnou grafovou rafináciou. Tento prístup bol motivovaný pozorovaním,
+že priamy jednofázový odhad chýbajúcej geometrie býva nestabilný a často produkuje šum alebo zle
+lokalizované body.
+
+Vstupom do modelu je poškodená lebka reprezentovaná ako point cloud. Model ju najskôr spracuje v
+module coarse completion. Tento modul zachová veľkú časť bodov z pôvodnej poškodenej lebky a doplní
+ich o nové body reprezentujúce chýbajúcu oblasť. Vo finálnej konfigurácii obsahoval coarse výstup
+4096 bodov, z ktorých 3072 bolo prevzatých z poškodenej lebky a 1024 bolo generovaných neurónovou
+sieťou.
+
+Coarse generovanie bolo implementované v triede \texttt{CompletionCoarse}. Interná architektúra
+využíva encoder typu PointNet založený na point-wise multilayer perceptronoch a globálnom max
+pooling. Encoder transformuje vstupný point cloud na globálny latentný vektor, ktorý je následne
+dekódovaný do súradníc generovaných bodov.
+
+Aj keď coarse etapa poskytuje približnú rekonštrukciu lebky, sama o sebe nie je dostatočná. Preto
+bola pridaná druhá etapa v podobe grafovej deformačnej siete.
+
+Refinement modul \texttt{CompletionGraphDeformNet} vytvára graf nad coarse point cloudom pomocou
+k-najbližších susedov. Pre každý bod sú identifikovaní susedia a lokálne geometrické informácie
+sú medzi nimi propagované. Sieť následne predpovedá deformačný vektor pre každý bod a finálne
+súradnice sú získané pridaním tejto deformácie k pôvodným súradniciam.
+
+\section{Implementácia stratovej funkcie}
+
+Na základe teoretického návrhu bola stratová funkcia implementovaná ako kombinácia viacerých čiastkových strát.
+Každý člen je vypočítaný samostatne a následne sú tieto hodnoty skombinované do výslednej loss funkcie.
+Implementácia je realizovaná v prostredí PyTorch.
+
+\subsection{Full skull loss}
+
+Globálna rekonštrukčná strata sa implementuje pomocou Chamferovej vzdialenosti medzi predikovanou a referenčnou kompletnou lebkou.
+
+\begin{lstlisting}[language=Python, caption={Výpočet Full skull loss}, label={lst:full_loss}]
+L_full = chamfer_distance(pred_full, gt_full, n_samples=4000)
+\end{lstlisting}
+
+Funkcia \texttt{chamfer\_distance} počíta vzdialenosť medzi dvoma množinami bodov. Parameter \texttt{n\_samples}
+určuje počet náhodne vzorkovaných bodov, čo znižuje výpočtovú náročnosť.
+
+\subsection{Fix loss}
+
+Regularizačný člen penalizuje zmeny bodov prevzatých zo vstupnej lebky.
+
+\begin{lstlisting}[language=Python, caption={Výpočet Fix loss}, label={lst:fix_loss}]
+L_fix = (delta[mask_def] ** 2).mean() if mask_def.any() \
+    else torch.tensor(0.0, device=device)
+\end{lstlisting}
+
+Premenná \texttt{delta} reprezentuje posun bodov a \texttt{mask\_def} určuje, ktoré body boli prevzaté zo vstupu.
+
+\subsection{Implant loss}
+
+Lokálna strata sa počíta iba pre generované body implantátu.
+
+\begin{lstlisting}[language=Python, caption={Výpočet Implant loss}, label={lst:implant_loss}]
+L_implant = chamfer_distance(
+    pred_gen_pts.unsqueeze(0),
+    gt_impl_pts.unsqueeze(0),
+    n_samples=implant_n,
+)
+\end{lstlisting}
+
+Funkcia \texttt{unsqueeze} upravuje rozmery tensorov tak, aby boli kompatibilné s implementáciou Chamferovej vzdialenosti.
+
+\subsection{Center loss}
+
+Táto strata porovnáva centroidy predikovaného a referenčného implantátu.
+
+\begin{lstlisting}[language=Python, caption={Výpočet Center loss}, label={lst:center_loss}]
+c_gt = centroid(gt_impl_pts)
+c_pred = centroid(pred_gen_pts)
+L_center = ((c_pred - c_gt) ** 2).mean()
+\end{lstlisting}
+
+Funkcia \texttt{centroid} vypočíta priemernú polohu bodov.
+
+\subsection{Near loss}
+
+Táto strata kontroluje rozloženie bodov okolo stredu implantátu.
+
+\begin{lstlisting}[language=Python, caption={Výpočet Near loss}, label={lst:near_loss}]
+L_near = ((pred_gen_pts - c_gt) ** 2).sum(dim=1).mean()
+\end{lstlisting}
+
+Každý bod je penalizovaný podľa svojej vzdialenosti od centroidu referenčného implantátu.
+
+\subsection{Radius loss}
+
+Táto strata zabezpečuje správnu veľkosť implantátu.
+
+\begin{lstlisting}[language=Python, caption={Výpočet Radius loss}, label={lst:radius_loss}]
+r_pred = rms_radius(pred_gen_pts, c_pred)
+r_gt = rms_radius(gt_impl_pts, c_gt)
+L_radius = (r_pred - r_gt) ** 2
+\end{lstlisting}
+
+Funkcia \texttt{rms\_radius} počíta efektívny polomer množiny bodov vzhľadom na centroid.
+
+\subsection{Kombinácia stratových funkcií}
+
+Jednotlivé členy sú následne kombinované do výslednej stratovej funkcie pomocou váženého súčtu.
+
+\begin{lstlisting}[language=Python, caption={Celková stratová funkcia}, label={lst:total_loss}]
+loss = (
+    L_full
+    + lambda_fix * L_fix
+    + lambda_implant_cd * L_implant
+    + lambda_center * L_center
+    + lambda_near * L_near
+    + lambda_radius * L_radius
+)
+\end{lstlisting}
+
+Váhy \texttt{lambda\_*} určujú relatívny význam jednotlivých členov stratovej funkcie počas trénovania modelu.
+
+
+\section{Tréningový proces}
+
+Tréning bol implementovaný v skripte \texttt{scripts\_v2/train\_completion.py}. Použitý bol
+optimizer Adam s weight decay a riadením learning rate pomocou \texttt{ReduceLROnPlateau}. Kvôli
+náročnosti operácií nad point cloudmi bol batch size nastavený na 1 a väčší batch bol simulovaný
+pomocou gradient accumulation.
+
+Na konci každej epochy sa vypočítala validačná strata. Ak bola dosiahnutá nová najlepšia validačná
+hodnota, stav modelu a metadáta boli uložené do checkpointu.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.7\textwidth]{figures/training_diagram.png}
+  \caption{Diagram Treningoveho procesu}
+\end{figure}
+
+\section{Inferencia a extrakcia implantátu}
+
+Počas inferencie trénovaný model prijíma poškodenú lebku reprezentovanú ako point cloud a produkuje
+viacero medzivýstupov aj finálnych výstupov, vrátane coarse rekonštrukcie celej lebky, rafinovanej
+rekonštrukcie celej lebky, množiny generovaných bodov, masky bodov prevzatých z poškodenej lebky a
+predikovaných deformačných vektorov. Pre úlohu generovania implantátu však nie je najdôležitejším
+výstupom celá rekonštruovaná lebka, ale iba podmnožina bodov zodpovedajúca generovanej vetve siete.
+
+V implementácii sa kandidátny implantát extrahuje priamo z rafinovaného výstupu celej lebky výberom
+bodov, ktoré nepatria do skopírovanej podmnožiny poškodenej lebky. Realizuje sa to pomocou negácie
+masky prevzatých bodov:
+\begin{verbatim}
+pred_implant_pts = refined_full[~mask_def]
+\end{verbatim}
+
+Aj keď táto generovaná podmnožina vo všeobecnosti zachytáva chýbajúcu kraniálnu oblasť, môže stále
+obsahovať odľahlé body alebo rozptýlené body nachádzajúce sa mimo hlavnej štruktúry implantátu. Z
+tohto dôvodu bol zavedený dodatočný filtračný krok. Najprv sa vypočíta centroid predikovaných
+generovaných bodov a následne sa zachová iba \(K\) bodov, ktoré sú k tomuto centroidu najbližšie.
+Vo finálnom exportnom skripte bola predvolená hodnota nastavená na \(K = 1024\). Tento jednoduchý
+post-processing krok sa ukázal ako účinný pri potláčaní vzdialených bodových zhlukov a pri redukcii
+tenkých povrchových artefaktov v okolí implantátu.
+
+Výsledný kandidátny implantát použitý na export a následnú rekonštrukciu meshu teda nie je surová
+množina generovaných bodov, ale jej filtrovaná podmnožina koncentrovaná okolo centroidu predikovanej
+oblasti implantátu.
+\section{Export výsledkov}
+
+Na podporu kvalitatívneho vyhodnotenia a manuálnej kontroly predikcií bol implementovaný samostatný
+exportný skript v súbore \texttt{scripts\_v2/export\_meshes.py}. Na rozdiel od starších dávkovo
+orientovaných exportných nástrojov bola jeho finálna verzia navrhnutá ako interaktívny nástroj,
+ktorý umožňuje zobraziť dostupné identifikátory vzoriek, vybrať konkrétnu lebku a exportovať
+point-cloud aj mesh reprezentácie relevantných výstupov.
+
+Exportný proces začína načítaním deterministického rozdelenia datasetu z JSON súboru a opätovným
+zostavením kombinovaného datasetu použitého počas tréningu a evaluácie. Tento kombinovaný dataset
+obsahuje vzorky z interného tréningového datasetu aj vzorky z datasetu SkullBreak. Aby bola
+zabezpečená kompatibilita so split súborom, každej vzorke je priradený stabilný reťazcový
+identifikátor. Pri interných tréningových dátach je identifikátor odvodený od názvu súboru
+kompletnej lebky, zatiaľ čo pri vzorkách zo SkullBreak datasetu sa používa identifikátor v tvare
+
+\begin{verbatim}
+skullbreak__{defect_type}__{sample_id}
+\end{verbatim}
+
+ktorý rozlišuje nielen konkrétnu lebku, ale aj typ defektu.
+
+Po načítaní zvolenej podmnožiny datasetu (tréningovej, validačnej alebo testovacej) skript vypíše
+všetky zodpovedajúce identifikátory vzoriek a umožní používateľovi vybrať konkrétnu vzorku buď podľa
+indexu, alebo podľa presného identifikátora. Tento interaktívny spôsob práce sa ukázal ako veľmi
+užitočný pri kvalitatívnej analýze, pretože umožnil cielene exportovať jednotlivé predikcie bez
+potreby meniť kód alebo spúšťať celý dávkový export.
+
+Po výbere vzorky skript načíta najlepší uložený checkpoint modelu \texttt{CompletionFullGNN},
+zrekonštruuje architektúru modelu pomocou hyperparametrov uložených v checkpointe a vykoná
+inferenciu nad zvolenou poškodenou lebkou. Následne sa vo formáte ASCII PLY exportujú tieto point
+cloudy: poškodená lebka, predikovaný kandidátny implantát a – ak je dostupný – aj referenčný
+implantát. Export týchto výstupov v jednoduchej point-cloud reprezentácii umožnil ich ďalšiu
+kontrolu v externých nástrojoch, ako sú MeshLab, Blender alebo Open3D.
+
+Export point cloudov bol implementovaný pomocou jednoduchej vlastnej funkcie na zápis PLY súborov,
+ktorá ukladá iba súradnice vrcholov. Tento prístup zachoval exportný proces transparentný a
+nezávislý od dodatočných nástrojov na konverziu formátov. V praxi sa tento skript stal hlavným
+nástrojom na prípravu ukážok použitých pri kvalitatívnom porovnaní a vizuálnej prezentácii
+výsledkov.
+\section{Rekonštrukcia meshov}
+
+Aj keď neurónová sieť predikuje point cloudy, pre vizuálnu interpretáciu kraniálnej geometrie a
+plausibility implantátu sú vhodnejšie povrchové meshe. Z tohto dôvodu finálny exportný skript
+obsahuje aj voliteľnú rekonštrukciu meshov na základe exportovaných point cloudov. Táto
+funkcionalita je implementovaná pomocou knižnice Open3D a automaticky sa vykoná vždy, keď je táto
+knižnica dostupná v prostredí.
+
+Vo finálnej implementácii sa na mesh rekonštrukciu prevádzajú poškodená lebka aj predikovaný
+kandidátny implantát. Rekonštrukčný pipeline je založený predovšetkým na Poissonovej rekonštrukcii
+povrchu, ktorá sa ukázala ako vhodná na generovanie vizuálne súvislých povrchov pri použití vhodného
+post-processingu. Pred samotnou rekonštrukciou sa odhadujú normály bodov pomocou hybridného
+vyhľadávania susedov v okolí so zadaným polomerom a normály sa následne konzistentne orientujú, aby
+sa zlepšila kvalita generovaného povrchu.
+
+Po Poissonovej rekonštrukcii nasleduje dodatočný krok filtrovania podľa hustoty. Keďže Poissonova
+metóda má tendenciu vytvárať nežiaduce hladké povrchy v oblastiach slabo podporených bodmi,
+analyzuje sa hustota priradená rekonštruovaným vrcholom a vrcholy s nízkou hustotou sa odstránia.
+Vo finálnom skripte sa odstraňovali vrcholy pod zvoleným kvantilom hustoty. Rekonštruovaný mesh bol
+následne orezaný na axis-aligned bounding box pôvodného point cloudu, čím sa potlačili veľké
+extrapolované oblasti povrchu.
+
+Ďalšia fáza čistenia odstraňovala duplicitné vrcholy, duplicitné trojuholníky, degenerované
+trojuholníky a non-manifold hrany. Mesh bol zároveň rozdelený na súvislé komponenty trojuholníkov a
+veľmi malé plávajúce komponenty boli odstránené pomocou minimálneho prahu počtu trojuholníkov.
+Tento krok bol obzvlášť dôležitý pri rekonštrukcii implantátu, kde by inak odľahlé body mohli
+vytvárať malé nesúvislé fragmenty meshu.
+
+Hoci počas vývoja bola testovaná aj rekonštrukcia pomocou alpha-shape, finálny exportný skript
+používa ako predvolenú metódu Poissonovu rekonštrukciu doplnenú o filtrovanie podľa hustoty a
+odstránenie malých súvislých komponentov. V praxi táto konfigurácia poskytovala dobrý kompromis
+medzi hladkosťou povrchu a odolnosťou voči riedkym alebo zašumeným predikciám. Výsledné meshe boli
+exportované vo formáte PLY a slúžili predovšetkým na vizuálnu kontrolu poškodenej lebky v kontexte
+predikovanej geometrie implantátu.
+
+
+
+
+

@@ -1,0 +1,123 @@
+% \chapter{Tradičné metódy modelovania lebečných implantátov}\label{ch:3dImplantGeneration}
+% Konvenčné modelovanie kraniálnych implantátov je najčastejšie založené na troch prístupoch: manuálnom CAD návrhu, technikách
+% zrkadlenia a statistical shape models (SSM). Tieto metódy sa široko používali pred nástupom moderných prístupov
+% založených na umelej inteligencii a dodnes zostávajú dôležitou súčasťou klinických aj výskumných workflow, pretože dokážu z
+% CT dát vytvárať pacientovo špecifické implantáty s prijateľnou geometrickou presnosťou.
+
+% \section{CAD softwér}
+% CAD návrh patrí medzi najviac zaužívané metódy modelovania kraniálnych implantátov. V tomto postupe sa z CT snímok najprv
+% zrekonštruuje 3D model pacientovej lebky a chýbajúca oblasť sa následne manuálne navrhuje v špecializovanom softvéri chirurgom,
+% inžinierom alebo technikom. Implantát je potom možné detailne upravovať vrátane jeho zakrivenia, hrúbky, okrajov a celkového
+% prispôsobenia defektu. Medzi často uvádzané príklady patria Materialise Mimics, Materialise 3-matic a Geomagic Freeform.
+% Nemocnice alebo firmy si môžu okolo týchto programov vytvárať vlastné interné workflow, samotný softvér však zvyčajne vychádza
+% z etablovaných komerčných alebo open-source platforiem, nie z úplne vlastných súkromne vyvinutých systémov. \cite{min2003highly}
+
+% Hlavnou výhodou tohto prístupu je vysoká miera personalizácie a priama expertná kontrola nad výsledným tvarom. Nevýhodou však
+% je, že ide o časovo náročnú metódu, ktorá vo veľkej miere závisí od zručností a skúseností operátora. Keďže proces zahŕňa
+% viacero manuálnych krokov, môže doň vstupovať aj variabilita spôsobená používateľom a je menej vhodný na rýchlu veľkoobjemovú
+% produkciu.
+
+% \section{Zrkadlenie}
+% Zrkadlenie je ďalšou veľmi rozšírenou konvenčnou metódou. Je založené na predpoklade, že zdravá strana lebky môže slúžiť ako
+% referencia pri rekonštrukcii poškodenej strany. V praxi sa nepoškodená kontralaterálna oblasť zrkadlovo prenesie cez stredovú
+% rovinu lebky a následne sa upraví tak, aby vyplnila defekt. Táto metóda je pomerne jednoduchá, intuitívna a rýchlejšia než plne
+% manuálne CAD modelovanie, preto sa široko využíva pri kraniálnej a kraniofaciálnej rekonštrukcii. Jej hlavné obmedzenie spočíva
+% v tom, že ľudská lebka nie je dokonale symetrická, takže zrkadlovo vytvorený tvar nemusí presne zodpovedať pôvodnej anatómii
+% pacienta. Okrem toho je táto metóda menej účinná pri bilaterálnych alebo stredových defektoch, kde neexistuje vhodná zdravá
+% strana, ktorú by bolo možné kopírovať.
+
+% \section{Štatistické modely}
+
+% Štatistické tvarové modely predstavujú automatizovanejší konvenčný prístup. Tieto modely sa vytvárajú z datasetov normálnych
+% anatómií lebky a zachytávajú typické anatomické variácie v štatistickej forme. Na rozdiel od moderných metód založených na
+% umelej inteligencii sa štatistické tvarové modely zvyčajne neopierajú o neurónové siete. Namiesto toho využívajú štatistickú
+% analýzu na naučenie priemerného tvaru lebky a hlavných spôsobov, akými sa lebky v rámci datasetu od seba líšia. Ak je prítomný
+% defekt lebky, model odhaduje chýbajúcu oblasť porovnaním poškodenej lebky s týmito naučenými tvarovými vzormi. V porovnaní s
+% CAD návrhom si SSM zvyčajne vyžadujú menej manuálnej práce a dokážu generovať rekonštrukcie rýchlejšie. Ich hlavnou nevýhodou
+% je, že výsledok závisí od kvality a rozmanitosti tréningového datasetu. V dôsledku toho môže rekonštruovaný implantát odrážať
+% skôr priemerný anatomický tvar než presnú pôvodnú anatómiu konkrétneho pacienta, čo môže v niektorých prípadoch znižovať
+% mieru personalizácie.\cite{fuessinger2018planning} \cite{li2024back}
+
+\chapter{Tradičné metódy modelovania kraniálnych implantátov}\label{ch:3dImplantGeneration}
+
+Pred nástupom moderných prístupov založených na hlbokom učení bolo modelovanie kraniálnych implantátov založené predovšetkým na troch metodologických prístupoch:
+manuálny návrh pomocou CAD, zrkadlové techniky a štatistické modely tvaru (SSM). Tieto prístupy sú stále relevantné v klinickej aj výskumnej praxi, pretože dokážu
+vytvárať pacientovo špecifické implantáty z CT dát s klinicky prijateľnou geometrickou presnosťou a ich správanie je často ľahšie interpretovateľné než pri novších
+„black-box“ modeloch \cite{min2003highly,tanveer2023cadcam,parthasarathy2014modeling}. Hoci sa tieto metódy líšia mierou automatizácie a predpokladmi o anatómii lebky,
+všetky sa snažia rekonštruovať chýbajúcu časť lebky tak, aby bola geometricky realistická, chirurgicky použiteľná a kompatibilná s následnými výrobnými procesmi, ako
+je export do formátu STL a 3D tlač \cite{parthasarathy2014modeling,tanveer2023cadcam}.
+
+\section{Návrh založený na CAD}
+
+CAD návrh kraniálnych implantátov patrí medzi najrozšírenejšie a klinicky najakceptovanejšie prístupy pri plánovaní kranioplastiky. V typickom pracovnom postupe sa
+najskôr segmentujú CT dáta pacienta s cieľom izolovať lebku, po čom sa rekonštruuje trojrozmerný model jej povrchu. Chýbajúca oblasť sa následne modeluje manuálne
+alebo poloautomaticky v špecializovanom softvéri, ako sú Mimics, 3-matic, Geomagic Freeform alebo iné komerčné či open-source nástroje \cite{min2003highly,tanveer2023cadcam,abdullah2021shape}. Operátor, ktorým môže byť chirurg, inžinier alebo technik, vykonáva sériu geometrických operácií, ako sú vyhladzovanie, orezávanie, obalenie, interpolácia, Booleovské operácie a lokálne úpravy okrajov implantátu. Tieto kroky umožňujú presnú kontrolu zakrivenia, hrúbky, kontinuity okrajov a prispôsobenia implantátu k hraniciam defektu.
+
+Hlavnou výhodou CAD návrhu je vysoká miera kontroly nad výslednou geometriou. To je obzvlášť dôležité v zložitých prípadoch, kde je tvar defektu nepravidelný,
+okolitá anatómia asymetrická alebo je potrebné rešpektovať dodatočné chirurgické obmedzenia. Keďže návrhár môže priamo vizuálne kontrolovať lebku aj implantát v 3D,
+lokálne úpravy je možné vykonať vždy, keď automaticky odvodený povrch nepôsobí realisticky. Z tohto dôvodu sa CAD workflow často považuje za praktický referenčný
+štandard, voči ktorému sa porovnávajú automatické metódy \cite{abdullah2021shape}. Okrem toho CAD návrh prirodzene zapadá do klinických výrobných procesov, pretože
+výsledný implantát možno exportovať v podobe vhodnej pre výrobu, typicky ako STL sieť pre aditívnu výrobu alebo tvorbu šablón \cite{parthasarathy2014modeling,gall2018computer}.
+
+Na druhej strane má tento prístup aj významné nevýhody. Proces je časovo náročný a silne závislý od skúseností operátora. Rôzni používatelia môžu vytvoriť
+mierne odlišné implantáty pre rovnaký defekt, čo znižuje reprodukovateľnosť. Metóda sa tiež zle škáluje, pretože každý prípad vyžaduje priamu ľudskú intervenciu.
+Aj pri použití poloautomatických nástrojov workflow zvyčajne obsahuje viacero manuálnych rozhodnutí týkajúcich sa výberu hranice defektu, interpolácie povrchu a
+finálnych estetických úprav \cite{tanveer2023cadcam,gall2018computer}. Ďalším praktickým obmedzením je cena komerčného softvéru alebo jeho nedostupnosť v niektorých
+klinických prostrediach, čo motivovalo vývoj jednoduchších alebo open-source alternatív \cite{abdullah2021shape,gall2018computer}. Celkovo CAD návrh poskytuje vysokú
+mieru personalizácie a priamu kontrolu nad geometriou, avšak za cenu časovej náročnosti, závislosti od operátora a obmedzenej automatizácie.
+
+\section{Zrkadlové techniky}
+
+Zrkadlenie patrí medzi najintuitívnejšie tradičné stratégie rekonštrukcie kraniálnych defektov. Metóda vychádza z predpokladu, že zdravá kontralaterálna strana lebky
+obsahuje užitočné geometrické informácie pre rekonštrukciu poškodenej strany. V najjednoduchšej forme sa lebka rozdelí pomocou odhadnutej mediánnej (midsagitálnej)
+roviny, nepoškodená strana sa odrazí cez túto rovinu a zrkadlený povrch sa použije ako základ pre generovanie implantátu \cite{gall2018computer,jindal2022unilateral}.
+V praxi je však workflow zvyčajne zložitejší. Po zrkadlení je potrebné odrazenú oblasť často orezať, zarovnať, vyhladiť, triangulovať a lokálne upraviť, aby vznikol
+použiteľný implantát. V mnohých implementáciách slúži zrkadlená časť iba ako počiatočný odhad zakrivenia, ktorý sa následne spresňuje manuálne alebo pomocou
+interpolácie \cite{gall2018computer,abdullah2021shape}.
+
+Popularita zrkadlenia vyplýva z viacerých praktických výhod. Je koncepčne jednoduché, relatívne rýchle a nevyžaduje veľký externý tréningový dataset. Pri jednostranných
+defektoch často poskytuje rozumný prvý odhad chýbajúcej anatómie, keďže opačná strana lebky zachováva pacientovo špecifické globálne zakrivenie a proporcie hlavy. V
+tomto zmysle je zrkadlenie viac personalizované než použitie generického modelu a zároveň výrazne rýchlejšie než úplne manuálny návrh implantátu od nuly \cite{abdullah2021shape,gall2018computer}. Preto sa často používa buď ako samostatná metóda, alebo ako prvý krok v širšom CAD workflow.
+
+Hlavným obmedzením je predpoklad bilaterálnej symetrie. Ľudská lebka nie je dokonale symetrická a aj v zdravej anatómii existujú lokálne rozdiely medzi stranami. V
+dôsledku toho nemusí zrkadlený povrch presne zodpovedať pôvodnému tvaru v oblasti defektu. Tento problém je výraznejší pri veľkých defektoch, defektoch v blízkosti
+stredovej roviny a pri bilaterálnych defektoch, kde nie je dostupná vhodná nepoškodená strana na kopírovanie \cite{gall2018computer,jindal2022unilateral}. V takýchto
+prípadoch samotné zrkadlenie nestačí a musí byť doplnené manuálnou úpravou alebo interpoláciou. Ďalším obmedzením je citlivosť na presný odhad mediánnej roviny a
+správnu registráciu zrkadlenej oblasti, ktoré ovplyvňujú výsledné prispôsobenie implantátu. Z týchto dôvodov je zrkadlenie vhodné chápať skôr ako rýchlu a praktickú
+heuristiku než ako univerzálne spoľahlivú metódu rekonštrukcie.
+
+\section{Štatistické modely tvaru}
+
+Štatistické modely tvaru predstavujú formálnejší a viac automatizovaný tradičný prístup ku kraniálnej rekonštrukcii. Namiesto priameho kopírovania geometrie z opačnej
+strany sa SSM učia typickú variabilitu anatómie lebky z populácie zdravých jedincov. Typický workflow začína vytvorením tréningovej množiny normálnych lebiek,
+nasledovaným ich zarovnaním do spoločného súradnicového systému a určením hustej korešpondencie medzi tvarmi. Po tomto predspracovaní sa distribúcia geometrie modeluje
+štatisticky, najčastejšie pomocou analýzy hlavných komponentov (PCA) \cite{fuessinger2018planning,rodriguez2017ssm,li2024back}.
+
+V štandardnej lineárnej forme možno SSM zapísať ako
+\begin{equation}
+\mathbf{x} \approx \bar{\mathbf{x}} + \mathbf{P}\mathbf{b},
+\end{equation}
+kde $\bar{\mathbf{x}}$ predstavuje priemerný tvar lebky, $\mathbf{P}$ je matica hlavných módov variability a $\mathbf{b}$ je vektor koeficientov opisujúcich konkrétny
+tvar. Táto formulácia umožňuje aproximovať poškodenú lebku realistickým kompletným tvarom, ktorý je konzistentný so štatistickou variabilitou v tréningovej populácii.
+Pri rekonštrukcii sa viditeľná časť lebky používa na odhad koeficientov $\mathbf{b}$ a chýbajúca oblasť sa následne dopočíta z modelu \cite{fuessinger2018planning,rodriguez2017ssm}. Na rozdiel od čisto manuálnych CAD prístupov tento prístup zavádza kompaktnú matematickú reprezentáciu anatomickej variability a znižuje potrebu manuálnych zásahov počas plánovania implantátu.
+
+Hlavnou výhodou SSM je, že systematicky zachytávajú anatomické poznatky v štruktúrovanej a interpretovateľnej forme. Ak je model trénovaný na dostatočne rozmanitých
+dátach, dokáže rekonštruovať defekty aj v prípadoch, kde zrkadlenie nie je možné. To je obzvlášť užitočné pri veľkých, nepravidelných alebo stredovo lokalizovaných
+defektoch, kde symetrické metódy zlyhávajú \cite{li2024back}. Ďalšou výhodou je, že výsledok zostáva obmedzený naučeným priestorom tvarov, čo znižuje riziko anatomicky
+nerealistických rekonštrukcií. Z tohto dôvodu sa SSM využívajú nielen pri návrhu implantátov, ale aj širšie v kranio-maxilofaciálnom plánovaní, návrhu šablón a
+hodnotení výsledkov \cite{rodriguez2017ssm}.
+
+Nevýhodou SSM je silná závislosť od kvality a reprezentatívnosti tréningových dát. Ak je model skreslený smerom k určitému typu anatómie, rekonštrukcia môže inklinovať
+k priemernému tvaru namiesto presného zachytenia individuálnej anatómie pacienta \cite{fuessinger2018planning}. Navyše, vytvorenie SSM vyžaduje náročné predspracovanie
+vrátane registrácie a odhadu korešpondencie, čo môže byť technicky komplikované. Novšie štúdie ukazujú, že SSM sú stále veľmi konkurencieschopné pri veľkých a
+komplexných defektoch a v niektorých prípadoch môžu prekonať aj moderné metódy založené na učení, avšak často si vyžadujú drobné manuálne úpravy v oblasti hraníc
+defektu pred finálnym použitím \cite{li2024back}. Preto SSM predstavujú dôležitý kompromis medzi manuálnym návrhom a plne dátovo riadenými neurónovými prístupmi: sú
+viac automatizované než CAD, systematickejšie než zrkadlenie a zároveň dostatočne interpretovateľné pre klinické použitie.
+
+\section{Zhrnutie}
+
+Tri vyššie uvedené tradičné prístupy sa líšia najmä v tom, ako vyvažujú odbornú kontrolu, anatomické znalosti a mieru automatizácie. CAD návrh poskytuje najvyššiu mieru
+kontroly, no je časovo náročný a závislý od operátora. Zrkadlenie je jednoduché a rýchle, no závisí od predpokladu symetrie a zlyháva pri komplexných alebo
+bilaterálnych defektoch. Štatistické modely tvaru formalizujú variabilitu populácie a umožňujú automatizovanejšiu rekonštrukciu, ich výkon však závisí od kvality
+tréningových dát \cite{tanveer2023cadcam,fuessinger2018planning,li2024back}. Tieto obmedzenia sú jedným z dôvodov, prečo sa súčasný výskum čoraz viac zameriava na
+prístupy založené na strojovom učení a neurónových sieťach pri generovaní kraniálnych implantátov.
